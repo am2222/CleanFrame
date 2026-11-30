@@ -118,7 +118,10 @@ async function page(options = {}, setup) {
   current = await preview.browser.newPage({ viewport: { width: 1920, height: 1080 } });
   const owner = current;
   current.setDefaultTimeout(10000);
-  const expected = [];
+  // The Aerial background needs webapis.js on the TV, loaded from the Tizen build
+  // placeholder $WEBAPIS. That placeholder can't resolve in the browser preview, so
+  // it 404s; the harness mocks the Tizen APIs anyway, making this an expected miss.
+  const expected = ['$WEBAPIS/webapis/webapis.js'];
   current.__expectedFailures = expected;
   current.on('pageerror', error => report.pageErrors.push({ section, error: error.message }));
   current.on('response', response => { if (response.status() >= 400 && !expected.some(s => response.url().includes(s))) report.pageErrors.push({ section, status: response.status(), url: response.url() }); });
@@ -465,15 +468,20 @@ try {
     await scene('home'); await act('home.app.netflix'); await current.waitForFunction(() => __tv.calls.length === 2);
     check('Primary app keeps verified target', (await current.evaluate(() => __tv.calls.at(-1))).id === IDS[1]);
     await current.evaluate(() => window.dispatchEvent(new Event('focus')));
-    await act('util.art'); await current.waitForFunction(() => __tv.calls.length === 3);
-    const art = await current.evaluate(() => __tv.calls.at(-1));
-    check('Art Mode uses app-control with fullscreen request', art.method === 'launchAppControl' && art.id === 'org.tizen.art-app' && art.control.data.some(d => d.key === 'mode' && d.value[0] === 'fullscreen'), art);
+    // This fork repurposes the top-bar "Art" button as the Aerial screensaver
+    // (the AU8000 has no Frame Art Mode), so it starts the screensaver instead of
+    // launching a native app — no new native call. A stage click wakes it again.
+    await act('util.art');
+    await current.waitForFunction(() => document.documentElement.classList.contains('screensaver'));
+    check('Screensaver button starts the Aerial screensaver without a native launch', (await current.evaluate(() => __tv.calls.length)) === 2);
+    await current.evaluate(() => document.getElementById('stage').click());
+    await current.waitForFunction(() => !document.documentElement.classList.contains('screensaver'));
     await current.evaluate(() => window.dispatchEvent(new Event('focus'))); await group('samsung'); await act('samsung.home');
-    await current.waitForFunction(() => __tv.calls.length === 4);
+    await current.waitForFunction(() => __tv.calls.length === 3);
     check('Samsung escape keeps CSFS target', (await current.evaluate(() => __tv.calls.at(-1))).id === 'com.samsung.tv.csfs');
     await current.evaluate(() => window.dispatchEvent(new Event('focus'))); await group('samsung'); await act('samsung.settings');
-    await current.waitForFunction(() => __tv.calls.length === 5);
-    check('TV settings keeps installed target', (await current.evaluate(() => __tv.calls.at(-1))).id === 'com.samsung.tv.coba.setting');
+    await current.waitForFunction(() => __tv.calls.length === 4);
+    check('TV settings opens the quick panel', (await current.evaluate(() => __tv.calls.at(-1))).id === 'com.samsung.tv.quickpanel');
     await current.evaluate(() => { window.dispatchEvent(new Event('focus')); __tv.launchFailure = true; });
     await scene('home'); await act('home.app.netflix'); await current.waitForFunction(() => ShoreQA.where().view === 'message');
     check('Launch failure is shown', /could not|unavailable|try again/i.test(await current.locator('#stage').innerText()));
@@ -597,7 +605,7 @@ try {
     const expected = ['settings.group.background', 'settings.group.layout', 'settings.group.typography', 'settings.group.focus', 'settings.editor', 'settings.group.samsung'];
     check('Overview has all six settings groups', same((await call('actions')).filter(a => expected.includes(a)).sort(), expected.slice().sort()));
     const specs = {
-      background: { bg: ['dark', 'light', 'photo'] },
+      background: { bg: ['dark', 'light', 'photo', 'video'] },
       layout: { layout: ['list', 'dock'], apps: ['icons', 'both', 'text'], controls: ['icons', 'both', 'text'] },
       typography: { font: (await state()).fonts.available },
       focus: { focus: ['type', 'glass'], material: ['soft', 'frost', 'tint'] }
