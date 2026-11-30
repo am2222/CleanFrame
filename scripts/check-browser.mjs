@@ -118,7 +118,10 @@ async function page(options = {}, setup) {
   current = await preview.browser.newPage({ viewport: { width: 1920, height: 1080 } });
   const owner = current;
   current.setDefaultTimeout(10000);
-  const expected = [];
+  // The Aerial background needs webapis.js on the TV, loaded from the Tizen build
+  // placeholder $WEBAPIS. That placeholder can't resolve in the browser preview, so
+  // it 404s; the harness mocks the Tizen APIs anyway, making this an expected miss.
+  const expected = ['$WEBAPIS/webapis/webapis.js'];
   current.__expectedFailures = expected;
   current.on('pageerror', error => report.pageErrors.push({ section, error: error.message }));
   current.on('response', response => { if (response.status() >= 400 && !expected.some(s => response.url().includes(s))) report.pageErrors.push({ section, status: response.status(), url: response.url() }); });
