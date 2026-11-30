@@ -30,21 +30,25 @@ This fork was exercised on a **Samsung UN43AU8000FXZC, Tizen 6.5, 32-bit ARM** �
 
 `.github/workflows/release.yml` attaches an unsigned public-font `.wgt` to each `vX.Y.Z` tag for reference — installing still needs a locally-signed widget.
 
-### Install via Apps2Samsung
+## Install with Apps2Samsung (easiest)
 
-CleanFrame is published as an [Apps2Samsung](https://apps2samsung.com) **independent repository**, so you can install and auto-update it from a phone without building anything. In Apps2Samsung, add a source with this URL:
+CleanFrame is published as a signed [Apps2Samsung](https://apps2samsung.com) **independent repository**, so you can install and auto-update it from your phone without building or signing anything yourself.
 
-```
-https://am2222.github.io/CleanFrame/repository.json.signed
-```
+1. Install **Apps2Samsung** on your phone and pair it with your TV (its own guide covers the TV's Developer Mode).
+2. In Apps2Samsung, open **Settings → Installing → Your sources** and add this source URL:
+   ```
+   https://am2222.github.io/CleanFrame/repository.json.signed
+   ```
+3. When prompted, **approve the key fingerprint**:
+   ```
+   63b94e126c1f7cf730803364ccf1e208d7fe36afff173c74342cf5b9e2b62108
+   ```
+4. Open **CleanFrame** in that source and **install**. Apps2Samsung shows the real version, icon and screenshot, signs the widget with your own certificate, and pushes it to the TV.
+5. For updates, reopen the source — Apps2Samsung offers the new version whenever one is released. (CleanFrame also updates its own UI in place via GitHub Pages, so most changes arrive without reinstalling.)
 
-Approve the key fingerprint when prompted:
+> A valid signature means "published by this repository's key", not that Apps2Samsung reviewed the app. Adding the bare GitHub repo URL instead also works, but it only shows the file's upload date, not the version. The manifest is built and re-signed by `pages.yml` (via `scripts/make-repository.py`), daily and on each release; the private key lives only in the `CLEANFRAME_REPO_KEY` Actions secret.
 
-```
-63b94e126c1f7cf730803364ccf1e208d7fe36afff173c74342cf5b9e2b62108
-```
-
-Apps2Samsung then shows CleanFrame's real version, icon and screenshot, signs the widget with your own certificate, and offers updates. The manifest is built and re-signed by `pages.yml` (via `scripts/make-repository.py`, daily and on each release); the signing key lives only in the `CLEANFRAME_REPO_KEY` Actions secret. Adding a bare GitHub repo URL instead works but only shows the asset's upload date, not the version.
+To build and sign the widget yourself instead, see [Put it on a TV](#put-it-on-a-tv).
 
 **Use it at your own risk.** The web launcher targets Tizen 5.0 and later for installation, with [owner reports](docs/compatibility.md) across several models. That minimum is not a promise that every device flow is verified. The TV setup scripts and native Home helpers still reflect specific computers and firmware, so adapt them and test on your own hardware.
 
