@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.10.0](https://github.com/am2222/CleanFrame/compare/v0.9.0...v0.10.0) (2026-11-30)
+
+
+### Features
+
+* **background:** add Ambient photo libraries and expand the pool ([88740f0](https://github.com/am2222/CleanFrame/commit/88740f038df8f5d34b5b75f25147ebbd1981fdeb))
+* **background:** add Ambient photo libraries and expand the pool ([4d945f1](https://github.com/am2222/CleanFrame/commit/4d945f129a24efa1a892ace5c15f904d03191c8a))
+* **update:** prompt to restart and apply a downloaded update ([86a0b52](https://github.com/am2222/CleanFrame/commit/86a0b52cb4540007f098f2ed298c86ae142145f9))
+* **update:** prompt to restart and apply a downloaded update ([03fdbf1](https://github.com/am2222/CleanFrame/commit/03fdbf1b3b0ea48a1b1e357c942578e98bfbbe54))
+
 ## [0.9.0](https://github.com/am2222/CleanFrame/compare/v0.8.0...v0.9.0) (2026-11-30)
 
 
