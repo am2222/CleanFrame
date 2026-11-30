@@ -531,10 +531,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 .setting-choice.setting-back{min-height:52px;width:auto;padding:8px 16px;border-radius:16px;font-size:28px;line-height:36px;letter-spacing:-.2px;color:var(--mute)}
 .setting-back .ico{width:24px;height:24px}
 .setting-choice.setting-back.is-focus{color:var(--solid-ink)}
-.appearance-desc{position:absolute;left:140px;top:968px;width:640px;display:flex;align-items:center;font-size:26px;line-height:36px;color:var(--mute)}
+.appearance-desc{position:absolute;left:858px;top:904px;width:922px;display:flex;align-items:center;font-size:26px;line-height:36px;color:var(--mute)}
 .appearance-credit{position:absolute;left:858px;top:812px;width:922px;font-size:24px;line-height:30px;color:var(--faint);letter-spacing:-.2px;text-align:right;opacity:0;transition:opacity 140ms linear;pointer-events:none}
 .appearance-credit.is-on{opacity:1}
-.settings-status{position:absolute;left:858px;top:842px;width:922px;font-size:26px;line-height:36px;color:var(--mute);pointer-events:auto}
+.settings-status{position:absolute;left:858px;top:854px;width:922px;font-size:26px;line-height:36px;color:var(--mute);pointer-events:auto}
+.settings-status .setting-reason{margin-top:0}
 .settings-status .setting-error{max-width:840px;color:var(--warn)}
 .setting-choice.setting-retry{width:auto;min-height:60px;margin-top:16px;padding:10px 24px;font-size:28px;line-height:36px;border-radius:16px}
 .setting-choice:focus-visible,.settings-group:focus-visible{outline:2px solid currentColor;outline-offset:3px}
