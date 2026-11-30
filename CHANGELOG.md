@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.11.2](https://github.com/am2222/CleanFrame/compare/v0.11.1...v0.11.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* **update:** make Restart-to-update work with an older installed shell ([f586356](https://github.com/am2222/CleanFrame/commit/f586356bd4ba7485b6dccf7d48811eab3cbbf634))
+* **update:** make Restart-to-update work with an older installed shell ([8e79d36](https://github.com/am2222/CleanFrame/commit/8e79d36f467402f9c206458ecdc42f5b8f10648d))
+
 ## [0.11.1](https://github.com/am2222/CleanFrame/compare/v0.11.0...v0.11.1) (2026-11-30)
 
 
