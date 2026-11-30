@@ -4,7 +4,30 @@ A quieter home screen for Samsung The Frame. Your apps, a photograph and the tim
 
 ![CleanFrame browser preview using the bundled Manrope font](docs/images/cleanframe-dock.jpg)
 
-I built CleanFrame for one TV: my own Samsung The Frame, running Tizen. I'm sharing the code and setup notes as a starting point for other people to build on.
+> **This is a personal fork of [nthnclrk/CleanFrame](https://github.com/nthnclrk/CleanFrame).** All credit for the original launcher goes to the upstream author. This copy is adapted for a **Samsung AU8000** (not a Frame TV) and adds an **Apple Aerial video background**, an **idle screensaver**, a **self-updating build** served from GitHub Pages, a new app icon, and uses CleanFrame as the TV's native Home. See [What's different in this fork](#whats-different-in-this-fork). Where the sections below say "I" or "my", that is the original author's writing unless noted; the upstream repo tracks their hardware (a Frame LS03D), not this one.
+
+The original author built CleanFrame for one TV — a Samsung The Frame running Tizen — and shared the code and setup notes as a starting point for others to build on.
+
+## What's different in this fork
+
+- **Apple Aerial video background.** A new "Aerial video" background plays Apple's Aerial clips behind the Home UI, using the playback logic from [jeancarlos/aerial-tizen](https://github.com/jeancarlos/aerial-tizen) (MIT) via Samsung AVPlay. A still poster is shown first so there's something on screen while the 4K stream buffers. Each clip's location caption fades in.
+- **Idle screensaver.** After a few minutes of no input, the image background gives way to the Aerial videos; any key or click wakes it.
+- **Self-updating build.** The installed widget is a thin shell that loads the UI from a public GitHub Pages copy, so pushing to this repo updates the TV app with no reinstall. See [Self-updating](#self-updating-github-pages).
+- **Native Home on the AU8000.** The physical Home button opens CleanFrame instead of Samsung Home. This edits guarded TV system settings over the SDK connection; **restore tooling and a step-by-step guide are kept locally** under `.local/native-home/au8000/` (git-ignored, since it holds device data). Always restore before uninstalling.
+- **New app icon** and assorted fixes (visible focus over video, clip captions, screensaver timer).
+
+This fork was exercised on a **Samsung UN43AU8000FXZC, Tizen 6.5, 32-bit ARM** — a non-Frame model, so there is no real Art Mode; the former "Art Mode" button is now the screensaver.
+
+## Self-updating (GitHub Pages)
+
+`app/boot.js` + `app/manifest.js` load the UI (`main.js`, `style.css`, the Aerial/wallpaper catalogs) from one of two places:
+
+- **Bundled** inside the widget — used on first launch and whenever offline, so cold start is fast and never waits on the network.
+- **Remote** at `https://am2222.github.io/CleanFrame/` — once `boot.js` has confirmed it's reachable (it checks `version.json` in the background), it switches to the Pages copy on the *next* launch. If the remote copy ever fails to start, it falls back to the bundled copy.
+
+`.github/workflows/pages.yml` publishes `app/` to Pages on every push to `main` (stamping the version from the commit SHA). You only need to rebuild and reinstall the `.wgt` when the shell itself changes (privileges, `boot.js`, `index.html`); routine UI changes reach the TV automatically.
+
+`.github/workflows/release.yml` attaches an unsigned public-font `.wgt` to each `vX.Y.Z` tag for reference — installing still needs a locally-signed widget.
 
 **Use it at your own risk.** The web launcher targets Tizen 5.0 and later for installation, with [owner reports](docs/compatibility.md) across several models. That minimum is not a promise that every device flow is verified. The TV setup scripts and native Home helpers still reflect specific computers and firmware, so adapt them and test on your own hardware.
 
@@ -15,7 +38,7 @@ I highly recommend forking it and building on top of it, ideally with a coding a
 You need Node.js 22.13+ (22 LTS), or 24+, and Python 3.10+ to run the browser preview.
 
 ```sh
-git clone https://github.com/nthnclrk/CleanFrame.git
+git clone https://github.com/am2222/CleanFrame.git
 cd CleanFrame
 npm ci
 npm run dev:public
@@ -56,7 +79,7 @@ See [working with an agent](docs/for-agents.md) for the TV setup prompt and the 
 
 Use the staged [Samsung The Frame setup guide](docs/agent-tv-setup-guide.md) to understand the process used on my TV and adapt it to yours. It covers the remote's Developer Mode sequence, official Samsung tools, your own certificates and app identity, installation, visible checks and recovery.
 
-The [latest release](https://github.com/nthnclrk/CleanFrame/releases/latest) includes an unsigned, public-font widget for inspection and adaptation. For your installation, build from source using your own identity in `.local/signing.json` and sign with your own certificates. The download is not a ready-to-install signed package.
+The [latest release](https://github.com/am2222/CleanFrame/releases/latest) includes an unsigned, public-font widget for inspection and adaptation. For your installation, build from source using your own identity in `.local/signing.json` and sign with your own certificates. The download is not a ready-to-install signed package.
 
 Signing supports an ignored `.local/signing.json` based on `signing.example.json`: select your SDK, existing certificate profile and your own SDK-generated app identity. See [local signing setup](docs/development.md#local-tv-tools-and-signing). The TV installation commands and native Home helper still contain reference-machine assumptions. Your agent must check the installed-app IDs and each device stage with you. Installing the app and assigning the remote Home button are separate steps.
 
@@ -99,6 +122,8 @@ npm run export:public
 Fork it, experiment and build something that suits your TV. If you find a useful fix or improve the setup instructions, contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before a larger change. Reports should include model, firmware and the observed result, with private identifiers removed.
 
 ## Licence and credits
+
+This is a fork of [nthnclrk/CleanFrame](https://github.com/nthnclrk/CleanFrame) — all credit for the original launcher goes to its author, and the original MIT licence applies. The Aerial video background adapts playback code from [jeancarlos/aerial-tizen](https://github.com/jeancarlos/aerial-tizen) (MIT); the Aerial clips are Apple's and stream from Apple's servers. Neither project is affiliated with this fork.
 
 CleanFrame's original code and documentation use the [MIT licence](LICENSE). Fonts, photographs and logos retain their own terms; read [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Paid Pangram binaries are excluded from Git and public exports. A local package may include them, so keep personal builds separate from public downloads.
 
