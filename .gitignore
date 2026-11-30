@@ -43,3 +43,8 @@ PP*.woff2
 /explorations/
 /docs/research/
 /docs/articles/
+
+# Apps2Samsung repository manifest — generated and signed in CI (Pages deploy), never committed
+app/repository.json
+app/repository.json.signed
+app/repository.pem
