@@ -45,13 +45,22 @@ def resolve_version():
         return time.strftime('%Y%m%d%H%M%S', time.gmtime())
 
 
+def app_version():
+    # The human-readable release version (package.json), shown in the app's Settings footer.
+    # Separate from `version` above, which is a per-deploy id used only to detect updates.
+    try:
+        return str(json.loads((ROOT / 'package.json').read_text()).get('version') or '')
+    except Exception:
+        return ''
+
+
 def main():
     # Every listed file must exist, so a stale list can't ship a broken manifest.
     for name in CSS + JS:
         assert (APP / name).is_file(), 'Manifest lists a missing file: ' + name
 
     version = resolve_version()
-    manifest = {'version': version, 'css': CSS, 'js': JS}
+    manifest = {'version': version, 'name': app_version(), 'css': CSS, 'js': JS}
 
     (APP / 'version.json').write_text(json.dumps(manifest, indent=2) + '\n')
     (APP / 'manifest.js').write_text('window.CF_MANIFEST = ' + json.dumps(manifest, indent=2) + ';\n')

@@ -41,8 +41,12 @@ jobs:
           CLEANFRAME_PUBLIC_FONTS: '1'
         run: python3 scripts/export-public.py
 
-      - name: Attach widget to the release
+      - name: Build Apps2Samsung catalog.json
+        if: ${{ steps.release.outputs.release_created }}
+        run: python3 scripts/make-catalog.py "${{ steps.release.outputs.tag_name }}"
+
+      - name: Attach widget + catalog to the release
         if: ${{ steps.release.outputs.release_created }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ steps.release.outputs.tag_name }}" dist/CleanFrame-public-unsigned.wgt dist/public-export.json --clobber
+        run: gh release upload "${{ steps.release.outputs.tag_name }}" dist/CleanFrame-public-unsigned.wgt dist/public-export.json dist/catalog.json --clobber

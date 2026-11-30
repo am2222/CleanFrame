@@ -1,5 +1,6 @@
 window.CF_MANIFEST = {
   "version": "bundled",
+  "name": "0.8.0",
   "css": [
     "assets/fonts.css",
     "assets/typefaces.css",
