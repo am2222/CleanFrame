@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.11.0](https://github.com/am2222/CleanFrame/compare/v0.10.0...v0.11.0) (2026-11-30)
+
+
+### Features
+
+* **apps2samsung:** publish a signed independent-repository manifest ([8534910](https://github.com/am2222/CleanFrame/commit/853491044b61b58be6601631490ceddb4a0e3428))
+* **apps2samsung:** publish a signed independent-repository manifest ([a74c9e5](https://github.com/am2222/CleanFrame/commit/a74c9e50bdfd7596a7bf964376d5094f9b63836e))
+
+
+### Bug Fixes
+
+* **ambient:** screensaver poster, photo credit, and top-right controls ([f23d4f5](https://github.com/am2222/CleanFrame/commit/f23d4f50202cb837df1f5192d980198c367deb97))
+* **ambient:** screensaver poster, photo credit, and top-right controls ([4394cec](https://github.com/am2222/CleanFrame/commit/4394cec60f2d86116e9d64ae49597ce3271354fe))
+
 ## [0.10.0](https://github.com/am2222/CleanFrame/compare/v0.9.0...v0.10.0) (2026-11-30)
 
 
