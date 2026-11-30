@@ -124,6 +124,9 @@
     checkNow: checkUpdate,
     updatePending: function () { return pending; },
     onUpdate: function (cb) { onUpdateCb = cb; },
+    // Apply a pending update now: checkUpdate has already stored the new manifest and set
+    // mode=remote, so a reload loads the downloaded copy immediately (no reinstall/reboot).
+    apply: function () { lsSet('cf.mode', 'remote'); window.location.reload(); },
     forceBundled: function () { lsSet('cf.mode', 'bundled'); lsDel('cf.manifest'); window.location.reload(); }
   };
 })();
