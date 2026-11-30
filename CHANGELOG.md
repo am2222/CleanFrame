@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.11.3](https://github.com/am2222/CleanFrame/compare/v0.11.2...v0.11.3) (2026-11-30)
+
+
+### Bug Fixes
+
+* **settings:** Library tick + move notes/hint to the right column ([6dcb0a3](https://github.com/am2222/CleanFrame/commit/6dcb0a38575a49b70e3ce55262a19fe128b5087d))
+* **settings:** Library tick, and move notes/hint to the right column ([98a9518](https://github.com/am2222/CleanFrame/commit/98a9518d4e129de4fc5b89b682fd5a2f14cb3458))
+
 ## [0.11.2](https://github.com/am2222/CleanFrame/compare/v0.11.1...v0.11.2) (2026-11-30)
 
 
