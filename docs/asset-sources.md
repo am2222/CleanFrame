@@ -24,7 +24,12 @@ The background preparation and material rendering steps are described in [asset 
 
 ## Ambient photos
 
-The **Ambient photos** background rotates across a pool of Google-hosted photos catalogued by [dconnolly/chromecast-backgrounds](https://github.com/dconnolly/chromecast-backgrounds) (the images Chromecast itself displayed, each credited to its photographer). CleanFrame **hotlinks** these URLs at display time — exactly as it streams Apple's aerial clips — and never re-hosts or redistributes them. `scripts/fetch-ambient.py` snapshots the catalogue, drops URLs that no longer resolve, and writes `app/assets/ambient/catalog.js`; a photo that goes away after the snapshot is skipped at runtime and falls back to a bundled wallpaper. Ambient photos render flat (no pre-rendered glass) under a fixed readability wash with forced light ink, so no per-photo colour analysis is needed. Re-run the script to refresh the pool.
+The **Ambient photos** background rotates across a pool of photos, filterable by **Library** (Settings → Background → Library: All / Scenery / Space):
+
+- **Scenery** — Google-hosted photos catalogued by [dconnolly/chromecast-backgrounds](https://github.com/dconnolly/chromecast-backgrounds) (the images Chromecast itself displayed, each credited to its photographer).
+- **Space** — public-domain imagery from [NASA's images API](https://images.nasa.gov/), filtered to wide, high-resolution shots.
+
+CleanFrame **hotlinks** every URL at display time — exactly as it streams Apple's aerial clips — and never re-hosts or redistributes them. `scripts/fetch-ambient.py` snapshots both sources, keeps only URLs that still resolve (and, for NASA, wide/large JPEGs over https), tags each with its library, and writes `app/assets/ambient/catalog.js`; a photo that goes away after the snapshot is skipped at runtime and falls back to a bundled wallpaper. Ambient photos render flat (no pre-rendered glass) under a fixed readability wash with forced light ink, so no per-photo colour analysis is needed. Re-run the script to refresh the pool.
 
 ## Fonts and icons
 
