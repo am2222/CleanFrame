@@ -32,11 +32,22 @@
   // hotlinks and rotates across. No pre-rendered glass materials, so these render flat
   // with a fixed readability wash and forced light ink instead of per-photo adaptive-ink.
   var AMBIENT = (window.CleanFrameAmbient || []).slice();
-  AMBIENT.forEach(function (w) { w.ut = { tr: 'dark', br: 'dark' }; w.tone = 'dark'; w.frostVeil = w.frostVeil || .12; w.remote = true; });
+  AMBIENT.forEach(function (w) { w.ut = { tr: 'dark', br: 'dark' }; w.tone = 'dark'; w.frostVeil = w.frostVeil || .12; w.remote = true; w.library = w.library || 'scenery'; });
+  var AMBIENT_LIB_NAMES = { scenery: 'Scenery', space: 'Space' };
   function ambientOn() { return AMBIENT.length > 0; }
+  // The libraries actually present, in a stable order, each with a display name.
+  function ambientLibs() {
+    var order = ['scenery', 'space'], seen = {}, out = [];
+    AMBIENT.forEach(function (w) { seen[w.library] = true; });
+    order.forEach(function (id) { if (seen[id]) { out.push({ id: id, name: AMBIENT_LIB_NAMES[id] || id }); delete seen[id]; } });
+    Object.keys(seen).forEach(function (id) { out.push({ id: id, name: AMBIENT_LIB_NAMES[id] || id }); });
+    return out;
+  }
+  function libName(id) { return id === 'all' ? 'All' : (AMBIENT_LIB_NAMES[id] || id); }
+  function ambientPool(lib) { return (!lib || lib === 'all') ? AMBIENT : AMBIENT.filter(function (w) { return w.library === lib; }); }
   function isPhotoBg(bg) { bg = bg || S.c.bg; return bg === 'photo' || bg === 'ambient'; }
-  function pool() { return S.c.bg === 'ambient' ? AMBIENT : WALLS; }
-  function poolFor(bg) { return bg === 'ambient' ? AMBIENT : WALLS; }
+  function pool() { return S.c.bg === 'ambient' ? ambientPool(S.c.ambientLib) : WALLS; }
+  function poolFor(bg, lib) { return bg === 'ambient' ? ambientPool(lib) : WALLS; }
   var MODES = [
     { id: 'fixed', name: 'Fixed', min: 0 }, { id: 'open', name: 'Each time Home opens', min: 0 },
     { id: '5', name: 'Every 5 minutes', min: 5 }, { id: '15', name: 'Every 15 minutes', min: 15 },
@@ -360,16 +371,17 @@
       focus: pick(modern.focus, LOOK_VALUES.focus, legacyList ? 'type' : 'glass'), material: pick(modern.material, LOOK_VALUES.material, 'soft'),
       font: pick(modern.font, LOOK_VALUES.font, 'manrope'), wall: wall(modern.wall || s.wallpaper) ? modern.wall || s.wallpaper : WALLS[0].id,
       home: h, recent: recent, lastApp: h.indexOf(s.lastApp) >= 0 ? s.lastApp : h[0],
-      mode: pick(s.mode, MODES.map(function (m) { return m.id; }), 'fixed')
+      mode: pick(s.mode, MODES.map(function (m) { return m.id; }), 'fixed'),
+      ambientLib: pick(s.ambientLib || modern.ambientLib, ['all'].concat(ambientLibs().map(function (l) { return l.id; })), 'all')
     };
     // The Ambient pool is remote and can be empty or refreshed, so keep bg and wall consistent.
     if (c.bg === 'ambient' && !ambientOn()) c.bg = 'photo';
-    c.wall = validWall(c.bg, c.wall);
+    c.wall = validWall(c.bg, c.wall, c.ambientLib);
     return c;
   }
   // Keep wall on the pool its bg draws from; fall back to a random entry when it drifted.
-  function validWall(bg, id) {
-    var p = poolFor(bg), i;
+  function validWall(bg, id, lib) {
+    var p = poolFor(bg, lib), i;
     for (i = 0; i < p.length; i++) if (p[i].id === id) return id;
     return p.length ? p[Math.floor(Math.random() * p.length)].id : WALLS[0].id;
   }
@@ -389,13 +401,13 @@
     var saved = load(), initial; S.c = clean(saved); initial = next(S.c.home.slice(), S.c.recent.slice());
     S.stack = [{ id: 'home', f: { zone: 'apps', u: 0 } }];
     S.sel = S.c.lastApp; S.selIdx = S.c.home.indexOf(S.sel);
-    if (saved && initial.mode === 'open') { var ip = poolFor(initial.bg); if (ip.length) initial.wall = ip[(Math.max(0, indexIn(ip, initial.wall)) + 1) % ip.length].id; }
+    if (saved && initial.mode === 'open') { var ip = poolFor(initial.bg, initial.ambientLib); if (ip.length) initial.wall = ip[(Math.max(0, indexIn(ip, initial.wall)) + 1) % ip.length].id; }
     // Keep the old schema keys alongside the builder values for in-place updates.
     try { localStorage.setItem(KEY, JSON.stringify(serialise(initial))); S.c = initial; storageOk = true; } catch (e) { storageOk = false; }
   }
   function clearSession() { S.undo = []; S.removedAt = {}; S.note = null; S.err = null; }
   function begin() { S.note = null; }
-  function next(home, recent) { var c = lookOf(S.c); c.home = home; c.recent = recent; c.lastApp = S.c.lastApp; c.mode = S.c.mode; return c; }
+  function next(home, recent) { var c = lookOf(S.c); c.home = home; c.recent = recent; c.lastApp = S.c.lastApp; c.mode = S.c.mode; c.ambientLib = S.c.ambientLib; return c; }
   function snap() { return { home: S.c.home.slice(), recent: S.c.recent.slice() }; }
   function pushRecent(list, id) { return [id].concat(without(list, id)).slice(0, 5); }
   function write(c, label) {
@@ -949,7 +961,7 @@
   var DETAIL_NAMES = { background: 'Background', layout: 'Layout', typography: 'Typography', focus: 'Focus', rotation: 'Rotation', samsung: 'Samsung', inputs: 'Inputs' };
   function choice(axis, value, disabled) {
     return { action: axis === 'mode' ? 'rotation.' + value : 'choice.' + axis + '.' + value, axis: axis, value: value, disabled: !!disabled,
-      label: axis === 'font' ? FONTS[value].name : axis === 'mode' ? MODES.filter(function (m) { return m.id === value; })[0].name : value === 'both' ? 'Both' : VALUE_NAMES[value] };
+      label: axis === 'font' ? FONTS[value].name : axis === 'mode' ? MODES.filter(function (m) { return m.id === value; })[0].name : axis === 'lib' ? libName(value) : value === 'both' ? 'Both' : VALUE_NAMES[value] };
   }
   function detailSections(t) {
     var flat = S.c.bg !== 'photo', inactive = !materialApplies();
@@ -964,14 +976,18 @@
       if (ambientOn()) bgTypes.push('ambient');
       if (window.CleanFrameAerial && window.CleanFrameAerial.available) bgTypes.push('video');
       bgTypes.push('light', 'dark');
-      var wallRow = S.c.bg === 'ambient'
-        ? { id: 'wall', title: 'Source', items: [{ action: 'background.ambient', label: AMBIENT.length + ' ambient photos', disabled: true }], reason: 'Rotates across every ambient photo. Hotlinked, so a photo may be skipped if it is gone.' }
-        : { id: 'wall', title: 'Wallpaper', items: [{ action: 'background.wallpaper', label: wall(S.c.wall).name, thumbnail: true, disabled: flat }] };
-      return [
-        { id: 'bg', title: 'Background type', items: options('bg', bgTypes) },
-        wallRow,
-        { id: 'rotation', title: 'Rotation', items: [{ action: 'background.rotation', label: mode().name, disabled: rotatable }], reason: rotatable ? 'Choose Photo or Ambient photos to rotate the background.' : '' }
-      ];
+      var sections = [{ id: 'bg', title: 'Background type', items: options('bg', bgTypes) }];
+      if (S.c.bg === 'ambient') {
+        var libs = ambientLibs();
+        if (libs.length > 1) sections.push({ id: 'lib', title: 'Library', horizontal: true,
+          items: options('lib', ['all'].concat(libs.map(function (l) { return l.id; }))),
+          reason: ambientPool(S.c.ambientLib).length + ' photos · hotlinked, so one may be skipped if it is gone.' });
+        else sections.push({ id: 'wall', title: 'Source', items: [{ action: 'background.ambient', label: AMBIENT.length + ' ambient photos', disabled: true }], reason: 'Hotlinked, so a photo may be skipped if it is gone.' });
+      } else {
+        sections.push({ id: 'wall', title: 'Wallpaper', items: [{ action: 'background.wallpaper', label: wall(S.c.wall).name, thumbnail: true, disabled: flat }] });
+      }
+      sections.push({ id: 'rotation', title: 'Rotation', items: [{ action: 'background.rotation', label: mode().name, disabled: rotatable }], reason: rotatable ? 'Choose Photo or Ambient photos to rotate the background.' : '' });
+      return sections;
     }
     if (t.group === 'layout') return [
       { id: 'layout', title: 'Layout', horizontal: true, items: options('layout', ['list', 'dock']) },
@@ -1021,6 +1037,15 @@
     c = next(S.c.home.slice(), S.c.recent.slice()); c.mode = value;
     if (!write(c, 'Wallpaper rotation')) S.lookError = { type: 'save', patch: { mode: value }, row: 'mode', transient: false };
   }
+  function applyLibrary(value) {
+    if (S.c.bg !== 'ambient' || value === S.c.ambientLib) return;
+    S.err = null; S.lookError = null;
+    var c = next(S.c.home.slice(), S.c.recent.slice()); c.ambientLib = value;
+    if (!write(c, 'Ambient library')) { S.lookError = { type: 'save', patch: { lib: value }, row: 'lib', transient: false }; return; }
+    // write() set S.c; if the current photo is not in the new library, move to one that is.
+    var p = ambientPool(value);
+    if (indexIn(p, S.c.wall) < 0 && p.length) setLook({ wall: p[Math.floor(Math.random() * p.length)].id }, { row: 'lib' });
+  }
   function loadInputs(t) {
     t.loading = true; t.inputError = null;
     FrameDevice.sources(function (err, list) {
@@ -1039,13 +1064,15 @@
     if (item.action === 'settings.retry') {
       if (error && error.patch[error.row] !== undefined) detailFocus(t, choice(error.row, error.patch[error.row]), 0);
       if (error && error.row === 'mode') applyRotation(error.patch.mode);
+      else if (error && error.row === 'lib') applyLibrary(error.patch.lib);
       else if (error) setLook(error.patch, { row: error.row });
     } else if (item.axis === 'mode') applyRotation(item.value);
+    else if (item.axis === 'lib') applyLibrary(item.value);
     else if (item.axis === 'bg') {
       patch.bg = item.value;
       // Switching between Photo and Ambient swaps the pool, so move wall onto it,
       // preferring the last wallpaper used in that mode.
-      if (isPhotoBg(item.value)) patch.wall = validWall(item.value, lastWall[item.value] || S.c.wall);
+      if (isPhotoBg(item.value)) patch.wall = validWall(item.value, lastWall[item.value] || S.c.wall, S.c.ambientLib);
       setLook(patch, { row: 'bg' });
     }
     else if (item.axis) { patch[item.axis] = item.value; setLook(patch, { row: item.axis }); }
