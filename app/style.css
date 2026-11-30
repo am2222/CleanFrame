@@ -42,8 +42,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
    and a soft dim behind the cluster (top-right in Dock, bottom-right in List). */
 /* A crisp per-glyph halo keeps the quiet controls legible over an uncontrolled bright
    photo, without the dark dim-blob behind them (which read as a smudge). */
-.is-ambient .quiet-utils .u{text-shadow:0 1px 3px rgba(6,9,14,.6)}
-.is-ambient .clock{text-shadow:0 1px 3px rgba(6,9,14,.5)}
+/* No dim behind the quiet controls on ambient (it read as a smudge); a tight per-glyph
+   halo is enough to keep them legible over a bright photo. */
+.is-ambient .ut-dim{display:none}
+.is-ambient .quiet-utils .u{text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.is-ambient .clock{text-shadow:0 1px 2px rgba(0,0,0,.45)}
 .is-sheet .home,.is-sheet .bg{visibility:hidden}
 
 /* Caption: the clock, or the name of the mode Home is in */
@@ -529,7 +532,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 .setting-back .ico{width:24px;height:24px}
 .setting-choice.setting-back.is-focus{color:var(--solid-ink)}
 .appearance-desc{position:absolute;left:140px;top:968px;width:640px;display:flex;align-items:center;font-size:26px;line-height:36px;color:var(--mute)}
-.appearance-credit{position:absolute;left:858px;top:812px;width:922px;font-size:24px;line-height:30px;color:var(--faint);letter-spacing:-.2px;opacity:0;transition:opacity 140ms linear;pointer-events:none}
+.appearance-credit{position:absolute;left:858px;top:812px;width:922px;font-size:24px;line-height:30px;color:var(--faint);letter-spacing:-.2px;text-align:right;opacity:0;transition:opacity 140ms linear;pointer-events:none}
 .appearance-credit.is-on{opacity:1}
 .settings-status{position:absolute;left:858px;top:842px;width:922px;font-size:26px;line-height:36px;color:var(--mute);pointer-events:auto}
 .settings-status .setting-error{max-width:840px;color:var(--warn)}
@@ -596,6 +599,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 .font-custom .home .quiet-utils .u-label{position:relative;top:var(--font-utility-shift)}
 .font-custom.l-list .home .quiet-utils .u-label{top:calc(-1px + var(--font-utility-shift))}
 .font-custom .home .ph-action>span,.font-custom .home .dock-action>span{position:relative;top:var(--font-action-shift)}
+/* Settings and the appearance panel live outside .home, so apply the chosen font here too. */
+.font-custom .appearance,.font-custom .settings-overview,.font-custom .settings-overview-hint,.font-custom .settings-version{font-family:var(--font-ui-family),sans-serif}
+.font-custom .s-title,.font-custom #appearanceTitle,.font-custom .setting-label{font-family:var(--font-display-family),sans-serif}
+.font-custom .setting-choice,.font-custom .settings-group-name,.font-custom .settings-group-value,.font-custom .appearance-desc,.font-custom .setting-reason,.font-custom .appearance-credit{letter-spacing:0}
 .home .monogram,.home .cap-count,.home .cap-line:not(.full-name),.home .wall-keep,.home .error-chip{font-family:Manrope,Arial,sans-serif}
 .font-newsreader .home{font-variation-settings:"opsz" 28;font-optical-sizing:none}
 .font-newsreader .home .ph-name{font-variation-settings:"opsz" 72;font-optical-sizing:none}

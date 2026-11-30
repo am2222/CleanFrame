@@ -732,21 +732,21 @@ try {
     const materials = (await radios()).filter(r => r.action.startsWith('choice.material.'));
     check('Applicable Material restores the remembered selection', materials.every(r => !r.disabled) && materials.some(r => r.action === 'choice.material.tint' && r.checked === 'true'));
   });
-  await run('Settings inactive photo tools retain wallpaper preferences', async () => {
+  await run('Settings background rows match the background type', async () => {
     await page();
     for (const bg of ['dark', 'light']) {
-      await look({ bg }); await group('background'); const before = await settingsSnapshot();
-      for (const action of ['background.wallpaper', 'background.rotation']) {
-        check(bg + ' marks ' + action + ' inactive', await current.locator('[data-action="' + action + '"]').getAttribute('aria-disabled') === 'true');
-        const focusBefore = (await state()).focusAction;
-        await current.locator('[data-action="' + action + '"]').click({ force: true });
-        check('Inactive ' + action + ' ignores pointer focus and keeps preferences', same(await settingsSnapshot(), before) && (await state()).settingsGroup === 'background' && (await state()).focusAction === focusBefore);
-      }
-      await walkEnabledChoices();
-      check(bg + ' remote navigation skips inactive photo tools', same(await settingsSnapshot(), before));
-      const reason = await current.locator('.setting-reason:visible').allTextContents();
-      check(bg + ' explains how to enable photo tools', reason.some(text => /photo/i.test(text) && /wallpaper|rotat/i.test(text)), reason);
+      await look({ bg }); await group('background');
+      check(bg + ' hides the wallpaper and rotation rows',
+        await current.locator('[data-action="background.wallpaper"]').count() === 0
+        && await current.locator('[data-action="background.rotation"]').count() === 0);
     }
+    await look({ bg: 'video' }); await group('background');
+    check('Video shows an enabled poster row', await current.locator('[data-action="background.wallpaper"]').getAttribute('aria-disabled') === 'false');
+    check('Video hides the rotation row', await current.locator('[data-action="background.rotation"]').count() === 0);
+    await look({ bg: 'photo' }); await group('background');
+    check('Photo shows enabled wallpaper and rotation rows',
+      await current.locator('[data-action="background.wallpaper"]').getAttribute('aria-disabled') === 'false'
+      && await current.locator('[data-action="background.rotation"]').getAttribute('aria-disabled') === 'false');
   });
   await run('Settings normalises remembered inactive focus', async () => {
     await page(); await group('focus'); await choice('material', 'tint'); await ready();
