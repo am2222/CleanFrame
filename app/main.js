@@ -48,6 +48,15 @@
   function isPhotoBg(bg) { bg = bg || S.c.bg; return bg === 'photo' || bg === 'ambient'; }
   function pool() { return S.c.bg === 'ambient' ? ambientPool(S.c.ambientLib) : WALLS; }
   function poolFor(bg, lib) { return bg === 'ambient' ? ambientPool(lib) : WALLS; }
+  // The bundled wallpaper that Photo (and the Aerial poster) use — kept stable even while
+  // Ambient drives S.c.wall to a remote photo, so Photo/Video rows never show an ambient one.
+  function photoWall() { return wall(lastWall.photo) || (S.c.bg === 'photo' ? wall(S.c.wall) : null) || WALLS[0]; }
+  // A stable, representative thumbnail per background type (a bundled image, so the option
+  // list never fetches a remote photo or flickers as the ambient photo rotates).
+  function bgSwatch(value) {
+    if (value === 'ambient') return wallThumb(WALLS[Math.min(4, WALLS.length - 1)].id);
+    return wallThumb(photoWall().id);
+  }
   var MODES = [
     { id: 'fixed', name: 'Fixed', min: 0 }, { id: 'open', name: 'Each time Home opens', min: 0 },
     { id: '5', name: 'Every 5 minutes', min: 5 }, { id: '15', name: 'Every 15 minutes', min: 15 },
@@ -977,16 +986,20 @@
       if (window.CleanFrameAerial && window.CleanFrameAerial.available) bgTypes.push('video');
       bgTypes.push('light', 'dark');
       var sections = [{ id: 'bg', title: 'Background type', items: options('bg', bgTypes) }];
+      var rotationSection = { id: 'rotation', title: 'Rotation', items: [{ action: 'background.rotation', label: mode().name }] };
       if (S.c.bg === 'ambient') {
         var libs = ambientLibs();
         if (libs.length > 1) sections.push({ id: 'lib', title: 'Library', horizontal: true,
           items: options('lib', ['all'].concat(libs.map(function (l) { return l.id; }))),
           reason: ambientPool(S.c.ambientLib).length + ' photos · hotlinked, so one may be skipped if it is gone.' });
         else sections.push({ id: 'wall', title: 'Source', items: [{ action: 'background.ambient', label: AMBIENT.length + ' ambient photos', disabled: true }], reason: 'Hotlinked, so a photo may be skipped if it is gone.' });
-      } else {
-        sections.push({ id: 'wall', title: 'Wallpaper', items: [{ action: 'background.wallpaper', label: wall(S.c.wall).name, thumbnail: true, disabled: flat }] });
+        sections.push(rotationSection);
+      } else if (S.c.bg === 'photo') {
+        sections.push({ id: 'wall', title: 'Wallpaper', items: [{ action: 'background.wallpaper', label: wall(S.c.wall).name, thumbnail: true }] });
+        sections.push(rotationSection);
+      } else if (S.c.bg === 'video') {
+        sections.push({ id: 'wall', title: 'Poster', items: [{ action: 'background.wallpaper', label: wall(S.c.wall).name, thumbnail: true }], reason: 'The still shown while the Aerial clip loads.' });
       }
-      sections.push({ id: 'rotation', title: 'Rotation', items: [{ action: 'background.rotation', label: mode().name, disabled: rotatable }], reason: rotatable ? 'Choose Photo or Ambient photos to rotate the background.' : '' });
       return sections;
     }
     if (t.group === 'layout') return [
@@ -1000,8 +1013,8 @@
       { id: 'material', title: 'Material', horizontal: true, items: options('material', ['soft', 'frost', 'tint'], inactive),
         reason: inactive ? flat ? 'Materials are available with a Photo background.' : 'Choose Glass focus or the Dock layout to use materials.' : '' }
     ];
-    if (t.group === 'rotation') return [{ id: 'mode', title: '', items: options('mode', MODES.map(function (m) { return m.id; }), flat),
-      reason: flat ? 'Choose Photo in Background to use rotation.' : 'Timed changes pause while Settings or another panel is open.' }];
+    if (t.group === 'rotation') return [{ id: 'mode', title: '', items: options('mode', MODES.map(function (m) { return m.id; }), rotatable),
+      reason: rotatable ? 'Choose Photo or Ambient photos to rotate the background.' : 'Timed changes pause while Settings or another panel is open.' }];
     return [{ id: 'samsung', title: '', items: [
       { action: 'samsung.home', label: 'Samsung Home', description: 'Open Samsung’s Home screen' },
       { action: 'samsung.settings', label: 'TV settings', description: 'Picture, sound and network settings' },
@@ -1070,9 +1083,10 @@
     else if (item.axis === 'lib') applyLibrary(item.value);
     else if (item.axis === 'bg') {
       patch.bg = item.value;
-      // Switching between Photo and Ambient swaps the pool, so move wall onto it,
-      // preferring the last wallpaper used in that mode.
-      if (isPhotoBg(item.value)) patch.wall = validWall(item.value, lastWall[item.value] || S.c.wall, S.c.ambientLib);
+      // Keep `wall` on the right pool: an ambient photo for Ambient, a bundled wallpaper for
+      // everything else (so Photo/Video and their swatches never inherit the ambient photo).
+      if (item.value === 'ambient') patch.wall = validWall('ambient', lastWall.ambient || S.c.wall, S.c.ambientLib);
+      else patch.wall = validWall('photo', lastWall.photo || photoWall().id);
       setLook(patch, { row: 'bg' });
     }
     else if (item.axis) { patch[item.axis] = item.value; setLook(patch, { row: item.axis }); }
@@ -1583,7 +1597,7 @@
           var swatch = item.axis === 'bg', body = '';
           if (swatch || item.thumbnail) body += item.value === 'light' || item.value === 'dark'
             ? '<span class="setting-swatch swatch-' + item.value + '" aria-hidden="true"></span>'
-            : '<img class="setting-swatch" src="' + wallThumb(S.c.wall) + '" alt="">';
+            : '<img class="setting-swatch" src="' + (swatch ? bgSwatch(item.value) : wallThumb(S.c.wall)) + '" alt="">';
           body += '<span class="setting-copy"><span class="setting-name">' + esc(item.label) + '</span>'
             + (item.description ? '<span class="setting-description">' + esc(item.description) + '</span>' : '') + '</span>';
           if (!item.axis) body += icon('right', 'setting-forward');
