@@ -48,7 +48,7 @@
   var LOOK_NAMES = { bg: 'Background', layout: 'Layout', apps: 'Apps', font: 'Font', controls: 'Home controls', focus: 'Focus', material: 'Material' };
   var VALUE_NAMES = { dark: 'Dark', light: 'Light', photo: 'Photo', video: 'Aerial video', list: 'List', dock: 'Dock', type: 'Type', glass: 'Glass', soft: 'Soft', frost: 'Frost', tint: 'Clear tint', icons: 'Icons', both: 'Icons and text', text: 'Text' };
   var UTIL = { art: ['Screensaver', 'art'], apps: ['All apps', 'apps'], arrange: ['Arrange', 'arrange'], settings: ['Settings', 'settings'] };
-  var APP_VERSION = '0.7.0';
+  var APP_VERSION = '0.8.0'; // fallback only; the live value comes from the manifest (package.json)
   var MSG = {
     leave: { title: 'Leave Home?', line: 'Open Samsung Home?', note: '', actions: [['stay', 'Stay'], ['samsung', 'Samsung Home']] }
   };
@@ -496,12 +496,13 @@
   /* The line shown at the foot of Settings: the app version, plus which copy is running
      (bundled in the widget, or the self-updating GitHub Pages build and its id). */
   function versionLabel() {
-    var s = 'CleanFrame ' + APP_VERSION;
+    var u = window.CleanFrameUpdater;
+    // Show the human-readable release version (from the manifest), not the per-deploy id.
+    var ver = (u && u.name && u.name()) || (window.CF_MANIFEST && window.CF_MANIFEST.name) || APP_VERSION;
+    var s = 'CleanFrame ' + ver;
     try {
-      var u = window.CleanFrameUpdater;
       if (u) {
-        var v = u.version();
-        s += ' · ' + u.source() + (v && v !== 'source' && v !== 'bundled' ? ' ' + v : '');
+        s += ' · ' + u.source();
         if (u.updatePending && u.updatePending()) s += ' · update ready';
       }
     } catch (e) {}

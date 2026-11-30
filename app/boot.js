@@ -96,6 +96,7 @@
         if (!j || !j.version) return;
         lsSet('cf.manifest', JSON.stringify({
           version: j.version,
+          name: j.name || BUNDLED.name || '',
           css: j.css || BUNDLED.css,
           js: j.js || BUNDLED.js
         }));
@@ -119,6 +120,7 @@
   window.CleanFrameUpdater = {
     source: function () { return useRemote ? 'remote' : 'bundled'; },
     version: function () { return ver; },
+    name: function () { return (man && man.name) || ''; },
     checkNow: checkUpdate,
     updatePending: function () { return pending; },
     onUpdate: function (cb) { onUpdateCb = cb; },
