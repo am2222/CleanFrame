@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.11.1](https://github.com/am2222/CleanFrame/compare/v0.11.0...v0.11.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **ambient:** settings font, credit, swatches, poster row and top-right controls ([5473822](https://github.com/am2222/CleanFrame/commit/5473822319a146007736d1b938252bc54f6da9cc))
+* **ambient:** settings font, credit, swatches, poster row and top-right controls ([fc634a0](https://github.com/am2222/CleanFrame/commit/fc634a0b73c9964e35f687c4c7e51c16ccf3ac63))
+
 ## [0.11.0](https://github.com/am2222/CleanFrame/compare/v0.10.0...v0.11.0) (2026-11-30)
 
 
