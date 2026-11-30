@@ -59,7 +59,8 @@
   var UTIL = { art: ['Screensaver', 'art'], apps: ['All apps', 'apps'], arrange: ['Arrange', 'arrange'], settings: ['Settings', 'settings'] };
   var APP_VERSION = '0.8.0'; // fallback only; the live value comes from the manifest (package.json)
   var MSG = {
-    leave: { title: 'Leave Home?', line: 'Open Samsung Home?', note: '', actions: [['stay', 'Stay'], ['samsung', 'Samsung Home']] }
+    leave: { title: 'Leave Home?', line: 'Open Samsung Home?', note: '', actions: [['stay', 'Stay'], ['samsung', 'Samsung Home']] },
+    update: { title: 'Update ready', line: 'A newer version of CleanFrame has been downloaded.', note: 'Restart now to apply it — it takes a second. You can also do this later from Settings.', actions: [['later', 'Later'], ['restart', 'Restart now']] }
   };
   var SVG = {
     art: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9.8" r="1.5"/><path d="m4.5 17.5 4.5-4.5 3 3 2.5-2.5 5 5"/>',
@@ -574,12 +575,9 @@
   }
   function addAppsRoute() { openEditor('home'); }
   function openSettings() {
-    // Check the self-updating copy in the background; refresh the footer if a new build is found.
+    // Re-check the self-updating copy in the background; onUpdateDetected refreshes this view.
     var u = window.CleanFrameUpdater;
-    if (u) {
-      if (u.onUpdate) { try { u.onUpdate(function () { if (top().id === 'settings') render(); }); } catch (e) {} }
-      if (u.checkNow) { try { u.checkNow(); } catch (e) {} }
-    }
+    if (u && u.checkNow) { try { u.checkNow(); } catch (e) {} }
     push({ id: 'settings', f: { id: S.settingsFocus } });
   }
   function openAppearance(group) {
@@ -894,12 +892,40 @@
   function mode() { for (var i = 0; i < MODES.length; i++) if (MODES[i].id === S.c.mode) return MODES[i]; return MODES[0]; }
   function settingsRows() {
     var n = S.c.home.length;
-    return [{ id: 'background', label: 'Background', value: S.c.bg === 'photo' ? wall(S.c.wall).name : VALUE_NAMES[S.c.bg] },
+    var rows = [{ id: 'background', label: 'Background', value: S.c.bg === 'photo' ? wall(S.c.wall).name : VALUE_NAMES[S.c.bg] },
       { id: 'layout', label: 'Layout', value: VALUE_NAMES[S.c.layout] },
       { id: 'typography', label: 'Typography', value: FONTS[S.c.font].name },
       { id: 'focus', label: 'Focus', value: VALUE_NAMES[S.c.focus] + (materialApplies() ? ', ' + VALUE_NAMES[S.c.material] : '') },
       { id: 'editor', label: 'Apps on Home', value: n + (n === 1 ? ' app' : ' apps') },
       { id: 'samsung', label: 'Samsung', value: 'Home and TV settings' }];
+    // When the self-updating copy has a newer build downloaded, offer an in-place restart.
+    if (updatePending()) rows.unshift({ id: 'update', label: 'Restart to update', value: 'New version ready' });
+    return rows;
+  }
+  function updatePending() {
+    var u = window.CleanFrameUpdater;
+    try { return !!(u && u.updatePending && u.updatePending()); } catch (e) { return false; }
+  }
+  function applyUpdate() {
+    var u = window.CleanFrameUpdater;
+    if (u && u.apply) { try { u.apply(); } catch (e) {} }
+  }
+  // When the loader reports a downloaded update, prompt once (on Home, not mid-action) to
+  // restart and apply it; if the user is elsewhere, the Settings row/footer still offers it.
+  var updatePrompted = false;
+  function maybePromptUpdate() {
+    if (!updatePending() || updatePrompted) return;
+    if (busy || screensaver || top().id !== 'home') return;
+    updatePrompted = true;
+    openMessage('update'); render(); focusStage();
+  }
+  function onUpdateDetected() {
+    if (top().id === 'settings') render();   // keep the footer/rows current
+    maybePromptUpdate();
+  }
+  function registerUpdates() {
+    var u = window.CleanFrameUpdater;
+    if (u && u.onUpdate) { try { u.onUpdate(onUpdateDetected); } catch (e) {} }
   }
   function settingsIds() { return settingsRows().map(function (r) { return r.id; }); }
   V.settings = {
@@ -916,7 +942,8 @@
     point: function (t, z, i, id) { if (z === 'row' && id) { t.f.id = id; this.key(t, 'ok'); } }
   };
   function settingsOk(id) {
-    if (id === 'editor') openEditor('settings');
+    if (id === 'update') applyUpdate();
+    else if (id === 'editor') openEditor('settings');
     else openAppearance(id);
   }
   var DETAIL_NAMES = { background: 'Background', layout: 'Layout', typography: 'Typography', focus: 'Focus', rotation: 'Rotation', samsung: 'Samsung', inputs: 'Inputs' };
@@ -1075,7 +1102,7 @@
       if (k === 'left') t.f.b = Math.max(0, t.f.b - 1);
       else if (k === 'right') t.f.b = Math.min(A.length - 1, t.f.b + 1);
       else if (k === 'back') pop();
-      else if (k === 'ok') { a = A[t.f.b][0]; pop(); if (a === 'samsung') perform('Samsung Home', FrameDevice.home); }
+      else if (k === 'ok') { a = A[t.f.b][0]; pop(); if (a === 'samsung') perform('Samsung Home', FrameDevice.home); else if (a === 'restart') applyUpdate(); }
     },
     point: function (t, z, i) { if (z === 'act') { t.f.b = i; this.key(t, 'ok'); } }
   };
@@ -2001,6 +2028,8 @@
       armIdle();
       if (isPhotoBg() && !S.pending && !S.previewBundle && (!committedBundle || S.bundleKey !== bundleKey(S.c))) setLook({}, { transient: true, startup: true });
       refreshInputsOnReturn(); after(); updateClock(); focusStage();
+      var u = window.CleanFrameUpdater; if (u && u.checkNow) { try { u.checkNow(); } catch (e) {} }
+      maybePromptUpdate();
     }
   });
   window.addEventListener('resize', fit);
@@ -2040,6 +2069,7 @@
   initialise();
   setLook({}, { transient: true, startup: true });
   norm(); render(); fit(); focusStage(); updateClock(); syncRotation(); armIdle();
+  registerUpdates();
 })();
 
 /* Startup sentinel for the self-updating loader (boot.js): only set if the app
