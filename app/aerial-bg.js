@@ -140,7 +140,7 @@
 
   window.CleanFrameAerial = {
     available: CATALOG.length > 0,
-    sync: function (on) { if (wanted !== !!on) { wanted = !!on; apply(); } },
+    sync: function (on, fresh) { if (wanted !== !!on) { wanted = !!on; if (wanted && fresh) index = -1; apply(); } },
     current: function () { return index >= 0 ? CATALOG[index] : null; }
   };
 })();

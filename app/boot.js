@@ -87,6 +87,7 @@
     var h = window.location.hostname || '';
     return h === 'localhost' || h === '0.0.0.0' || h.indexOf('127.') === 0;
   }
+  var pending = false, onUpdateCb = null;
   function checkUpdate() {
     if (!window.fetch || localPreview()) return;
     window.fetch(REMOTE + 'version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -98,11 +99,17 @@
           css: j.css || BUNDLED.css,
           js: j.js || BUNDLED.js
         }));
-        if (!useRemote || j.version !== ver) {
+        // A version different from the one this session loaded will apply on the next launch.
+        var isNew = j.version !== ver;
+        if (!useRemote || isNew) {
           lsSet('cf.ver', j.version);
           lsSet('cf.mode', 'remote');   // takes effect on the next launch
         }
         ssSet('cf.fellback', '');       // allow a fresh fallback next session
+        if (isNew && !pending) {
+          pending = true;
+          if (onUpdateCb) { try { onUpdateCb(j.version); } catch (e) {} }
+        }
       })
       .catch(function () {});
   }
@@ -113,6 +120,8 @@
     source: function () { return useRemote ? 'remote' : 'bundled'; },
     version: function () { return ver; },
     checkNow: checkUpdate,
+    updatePending: function () { return pending; },
+    onUpdate: function (cb) { onUpdateCb = cb; },
     forceBundled: function () { lsSet('cf.mode', 'bundled'); lsDel('cf.manifest'); window.location.reload(); }
   };
 })();

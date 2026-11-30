@@ -48,6 +48,7 @@
   var LOOK_NAMES = { bg: 'Background', layout: 'Layout', apps: 'Apps', font: 'Font', controls: 'Home controls', focus: 'Focus', material: 'Material' };
   var VALUE_NAMES = { dark: 'Dark', light: 'Light', photo: 'Photo', video: 'Aerial video', list: 'List', dock: 'Dock', type: 'Type', glass: 'Glass', soft: 'Soft', frost: 'Frost', tint: 'Clear tint', icons: 'Icons', both: 'Icons and text', text: 'Text' };
   var UTIL = { art: ['Screensaver', 'art'], apps: ['All apps', 'apps'], arrange: ['Arrange', 'arrange'], settings: ['Settings', 'settings'] };
+  var APP_VERSION = '0.7.0';
   var MSG = {
     leave: { title: 'Leave Home?', line: 'Open Samsung Home?', note: '', actions: [['stay', 'Stay'], ['samsung', 'Samsung Home']] }
   };
@@ -492,6 +493,20 @@
 
   /* ---------- Navigation targets ---------- */
   function utils() { return ['art', 'apps', 'settings']; }
+  /* The line shown at the foot of Settings: the app version, plus which copy is running
+     (bundled in the widget, or the self-updating GitHub Pages build and its id). */
+  function versionLabel() {
+    var s = 'CleanFrame ' + APP_VERSION;
+    try {
+      var u = window.CleanFrameUpdater;
+      if (u) {
+        var v = u.version();
+        s += ' · ' + u.source() + (v && v !== 'source' && v !== 'bundled' ? ' ' + v : '');
+        if (u.updatePending && u.updatePending()) s += ' · update ready';
+      }
+    } catch (e) {}
+    return s;
+  }
   /* prev/next run along the apps; out goes to the controls, inn comes back (or to a per-app action). */
   function axes() {
     var v = S.c.layout === 'list';
@@ -525,7 +540,7 @@
     if (!screensaverEligible()) return;
     screensaver = true; clearTimeout(idleTimer); idleTimer = null;
     setRootClass('screensaver', true);
-    window.CleanFrameAerial.sync(true);
+    window.CleanFrameAerial.sync(true, true); // fresh: pick a new clip on each activation
   }
   function stopScreensaver() {
     if (!screensaver) return;
@@ -535,7 +550,15 @@
     armIdle();
   }
   function addAppsRoute() { openEditor('home'); }
-  function openSettings() { push({ id: 'settings', f: { id: S.settingsFocus } }); }
+  function openSettings() {
+    // Check the self-updating copy in the background; refresh the footer if a new build is found.
+    var u = window.CleanFrameUpdater;
+    if (u) {
+      if (u.onUpdate) { try { u.onUpdate(function () { if (top().id === 'settings') render(); }); } catch (e) {} }
+      if (u.checkNow) { try { u.checkNow(); } catch (e) {} }
+    }
+    push({ id: 'settings', f: { id: S.settingsFocus } });
+  }
   function openAppearance(group) {
     var axis = { background: 'bg', layout: 'layout', typography: 'font', focus: 'focus' }[group];
     var action = S.detailFocus[group] || (axis ? 'choice.' + axis + '.' + S.c[axis] : group === 'rotation' ? 'rotation.' + S.c.mode : 'samsung.home');
@@ -1096,7 +1119,8 @@
     appliedFont = id; appliedFontMetrics = metrics;
     var values = { 'display-family': '"' + f.family + '"', 'ui-family': '"' + ui.family + '"', 'primary-family': '"' + primary.family + '"', 'display-weight': f.display, 'ui-weight': ui.weight, 'primary-weight': primary.weight, 'clock-weight': f.clock,
       'clock-shift': px(fontShift('clock', 48)), 'utility-shift': px(fontShift('ui', 28)), 'action-shift': px(fontShift('ui', 30)), 'heading-shift': px(fontShift('ui', 48)), 'full-name-shift': px(fontShift('primary', 30)), 'clock-digit': px(metrics ? metrics.digitCell : 0) };
-    Object.keys(values).forEach(function (key) { homeEl.style.setProperty('--font-' + key, String(values[key])); });
+    // Set on <html> (not just #home) so top-level overlays like the Aerial caption inherit the font too.
+    Object.keys(values).forEach(function (key) { document.documentElement.style.setProperty('--font-' + key, String(values[key])); });
   }
 
   function homeState(t) {
@@ -1668,6 +1692,7 @@
       settingsRows().forEach(function (r) {
         html += '<button type="button" tabindex="-1" class="settings-group' + (r.id === t.f.id ? ' is-focus' : '') + '" data-z="row" data-i="0" data-id="' + r.id + '" data-action="settings.' + (r.id === 'editor' ? 'editor' : 'group.' + r.id) + '"><span class="settings-group-copy"><span class="settings-group-name">' + esc(r.label) + '</span><span class="settings-group-value">' + esc(r.value) + '</span></span>' + icon('right') + '</button>';
       });
+      html += '<div class="settings-version">' + esc(versionLabel()) + '</div>';
       setHTML(el.list, html);
     },
     message: function (t, el) {
