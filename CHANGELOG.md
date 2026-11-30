@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.9.0](https://github.com/am2222/CleanFrame/compare/v0.8.0...v0.9.0) (2026-11-30)
+
+
+### Features
+
+* **background:** add Ambient photos background ([87d3a18](https://github.com/am2222/CleanFrame/commit/87d3a187902b03e8cef9883fa4efa9b61de7620d))
+* **background:** add Ambient photos background ([5fa5aee](https://github.com/am2222/CleanFrame/commit/5fa5aeeea5e94d53bf34e4a9200636e6a34ce124))
+* **release:** catalog.json for Apps2Samsung + show semver in setting… ([d335934](https://github.com/am2222/CleanFrame/commit/d335934c3c2a33999d5eab0446d5350b325a14a8))
+* **release:** catalog.json for Apps2Samsung + show semver in settings footer ([0ad275a](https://github.com/am2222/CleanFrame/commit/0ad275a49a5062f4d96af048093b9ca52513d0f4))
+
 ## [0.8.0](https://github.com/am2222/CleanFrame/compare/v0.7.0...v0.8.0) (2026-11-30)
 
 
