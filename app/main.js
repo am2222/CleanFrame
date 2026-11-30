@@ -919,8 +919,13 @@
     try { return !!(u && u.updatePending && u.updatePending()); } catch (e) { return false; }
   }
   function applyUpdate() {
+    // The installed shell's boot.js owns apply(), but it can be older than this self-updated
+    // UI (it only changes on reinstall). checkUpdate has already stored the new version and
+    // set cf.mode=remote, so reload here too — the button then works without a matching shell.
     var u = window.CleanFrameUpdater;
-    if (u && u.apply) { try { u.apply(); } catch (e) {} }
+    try { if (u && u.apply) { u.apply(); return; } } catch (e) {}
+    try { localStorage.setItem('cf.mode', 'remote'); } catch (e) {}
+    try { window.location.reload(); } catch (e) {}
   }
   // When the loader reports a downloaded update, prompt once (on Home, not mid-action) to
   // restart and apply it; if the user is elsewhere, the Settings row/footer still offers it.
