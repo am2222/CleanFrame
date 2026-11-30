@@ -1,0 +1,41 @@
+name: Release
+
+# On a version tag (vX.Y.Z), builds the public-font unsigned widget and attaches it
+# to the GitHub Release. NOTE: this widget is UNSIGNED and cannot be sideloaded as-is
+# — install needs a widget signed with your Samsung author/distributor certificate
+# (scripts/package.py, run locally). The release asset is a reproducible reference.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Stamp version
+        run: python3 scripts/make-manifest.py "${GITHUB_REF_NAME}"
+      - name: Build public unsigned widget
+        run: python3 scripts/export-public.py
+        env:
+          CLEANFRAME_PUBLIC_FONTS: '1'
+      - name: Attach to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/CleanFrame-public-unsigned.wgt
+            dist/public-export.json
+          body: |
+            Unsigned public-font build. To install on a TV, sign locally with
+            `python3 scripts/package.py` (needs your Samsung certificate), or keep
+            using the self-updating GitHub Pages copy (no reinstall needed for
+            app/UI changes).

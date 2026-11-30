@@ -1960,3 +1960,7 @@
   setLook({}, { transient: true, startup: true });
   norm(); render(); fit(); focusStage(); updateClock(); syncRotation(); armIdle();
 })();
+
+/* Startup sentinel for the self-updating loader (boot.js): only set if the app
+   initialised without throwing, so an unreachable remote copy can fall back. */
+window.CF_APP_STARTED = true;
