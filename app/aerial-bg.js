@@ -9,6 +9,25 @@
   var BUFFER_TIMEOUT_MS = 20000, SKIP_MS = 3000;
   var avplay = window.webapis && window.webapis.avplay;
   var wanted = false, playing = false, token = 0, index = -1, watchdog = null, retryTimer = null, videoEl = null;
+  var INFO_MS = 10000, infoTimer = null;
+
+  /* Clip caption: the location name and description, shown briefly when a clip
+     reaches the screen, then faded out (mirrors the source project's overlay). */
+  function showInfo(i) {
+    var box = document.getElementById('aerialInfo'), item = CATALOG[i];
+    if (!box || !item) return;
+    var label = document.getElementById('aerialInfoLabel'), desc = document.getElementById('aerialInfoDesc');
+    if (label) label.textContent = item.label || '';
+    if (desc) desc.textContent = item.description || '';
+    box.className = 'is-on';
+    clearTimeout(infoTimer);
+    infoTimer = setTimeout(function () { box.className = ''; }, INFO_MS);
+  }
+  function hideInfo() {
+    clearTimeout(infoTimer); infoTimer = null;
+    var box = document.getElementById('aerialInfo');
+    if (box) box.className = '';
+  }
 
   function urls(i) {
     var u = CATALOG[i].url, list = [u, u.replace('http://', 'https://')];
@@ -28,6 +47,7 @@
   function markReady(on) {
     var d = document.documentElement;
     d.className = d.className.replace(/\s*\baerial-ready\b/g, '') + (on ? ' aerial-ready' : '');
+    if (on && index >= 0) showInfo(index);
   }
   function closeAv() {
     if (!avplay) return;
@@ -95,7 +115,7 @@
   }
 
   function stop() {
-    token++; clearTimers(); playing = false; markReady(false);
+    token++; clearTimers(); playing = false; markReady(false); hideInfo();
     closeAv();
     if (videoEl) { videoEl.pause(); videoEl.removeAttribute('src'); videoEl.load(); }
   }
