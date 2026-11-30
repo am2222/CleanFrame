@@ -13,7 +13,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.2,
     "listColumn": 0,
     "dockQuiet": false,
-    "clockMist": false
+    "clockMist": false,
+    "credit": "Ganapathy Kumar"
   },
   {
     "id": "cove",
@@ -28,7 +29,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.12,
     "listColumn": 0,
     "dockQuiet": false,
-    "clockMist": true
+    "clockMist": true,
+    "credit": "Joshua Wordel"
   },
   {
     "id": "forest",
@@ -43,7 +45,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.12,
     "listColumn": 0,
     "dockQuiet": false,
-    "clockMist": true
+    "clockMist": true,
+    "credit": "Dejan Zakic"
   },
   {
     "id": "valley",
@@ -58,7 +61,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.12,
     "listColumn": 3,
     "dockQuiet": false,
-    "clockMist": false
+    "clockMist": false,
+    "credit": "Aniket Deole"
   },
   {
     "id": "night",
@@ -73,7 +77,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.2,
     "listColumn": 0,
     "dockQuiet": false,
-    "clockMist": false
+    "clockMist": false,
+    "credit": "Mohammad Alizade"
   },
   {
     "id": "peaks",
@@ -90,7 +95,8 @@ window.CleanFrameWallpapers = [
     "dockQuiet": true,
     "clockMist": false,
     "clockInk": "#3a586e",
-    "dockClockInk": "#324f65"
+    "dockClockInk": "#324f65",
+    "credit": "John Rodenn Castillo"
   },
   {
     "id": "bridge",
@@ -105,7 +111,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.44,
     "listColumn": 0,
     "dockQuiet": false,
-    "clockMist": false
+    "clockMist": false,
+    "credit": "Justin Wolff"
   },
   {
     "id": "ridge",
@@ -120,7 +127,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.12,
     "listColumn": 0,
     "dockQuiet": false,
-    "clockMist": true
+    "clockMist": true,
+    "credit": "Cristina Gottardi"
   },
   {
     "id": "golden",
@@ -135,7 +143,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.3,
     "listColumn": 2,
     "dockQuiet": true,
-    "clockMist": true
+    "clockMist": true,
+    "credit": "Karthik Sreenivas"
   },
   {
     "id": "summit",
@@ -150,7 +159,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.2,
     "listColumn": 0,
     "dockQuiet": false,
-    "clockMist": false
+    "clockMist": false,
+    "credit": "Rudra Gupta"
   },
   {
     "id": "goldcoast",
@@ -165,7 +175,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.2,
     "listColumn": 3,
     "dockQuiet": false,
-    "clockMist": false
+    "clockMist": false,
+    "credit": "City of Gold Coast"
   },
   {
     "id": "sydney",
@@ -180,7 +191,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.44,
     "listColumn": 3,
     "dockQuiet": false,
-    "clockMist": true
+    "clockMist": true,
+    "credit": "Caleb"
   },
   {
     "id": "amber",
@@ -195,7 +207,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.2,
     "listColumn": 0,
     "dockQuiet": false,
-    "clockMist": false
+    "clockMist": false,
+    "credit": "Chris Barbalis"
   },
   {
     "id": "mint",
@@ -210,7 +223,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.44,
     "listColumn": 3,
     "dockQuiet": false,
-    "clockMist": false
+    "clockMist": false,
+    "credit": "MagicPattern"
   },
   {
     "id": "alpine",
@@ -225,6 +239,7 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.2,
     "listColumn": 0,
     "dockQuiet": false,
-    "clockMist": false
+    "clockMist": false,
+    "credit": "Cristina Gottardi"
   }
 ];
