@@ -28,6 +28,15 @@
   var WALLS = window.CleanFrameWallpapers || [{ id: 'misty', name: 'Misty coast', tone: 'light', ut: { tr: 'mist', br: 'mist' }, frostVeil: .20 }];
   var ADAPTIVE_INK = window.CleanFrameAdaptiveInk || {};
   WALLS.forEach(function (w) { w.ut = w.ut || { tr: 'light', br: 'light' }; w.frostVeil = w.frostVeil || .12; });
+  // Ambient photos: a remote pool (Chromecast-era Google-hosted photos) that CleanFrame
+  // hotlinks and rotates across. No pre-rendered glass materials, so these render flat
+  // with a fixed readability wash and forced light ink instead of per-photo adaptive-ink.
+  var AMBIENT = (window.CleanFrameAmbient || []).slice();
+  AMBIENT.forEach(function (w) { w.ut = { tr: 'dark', br: 'dark' }; w.tone = 'dark'; w.frostVeil = w.frostVeil || .12; w.remote = true; });
+  function ambientOn() { return AMBIENT.length > 0; }
+  function isPhotoBg(bg) { bg = bg || S.c.bg; return bg === 'photo' || bg === 'ambient'; }
+  function pool() { return S.c.bg === 'ambient' ? AMBIENT : WALLS; }
+  function poolFor(bg) { return bg === 'ambient' ? AMBIENT : WALLS; }
   var MODES = [
     { id: 'fixed', name: 'Fixed', min: 0 }, { id: 'open', name: 'Each time Home opens', min: 0 },
     { id: '5', name: 'Every 5 minutes', min: 5 }, { id: '15', name: 'Every 15 minutes', min: 15 },
@@ -44,9 +53,9 @@
     newsreader: { name: 'Newsreader', family: 'Study Newsreader', display: 400, ui: 400, clock: 400 }
   };
   var PRIVATE_FONTS = window.CleanFramePrivateFontIDs || [], fontMetrics = {}, unavailableFonts = {}, widthCache = {}, fontRevision = 0, fontsReady = false;
-  var LOOK_VALUES = { bg: ['dark', 'light', 'photo', 'video'], layout: ['list', 'dock'], apps: ['icons', 'both', 'text'], font: Object.keys(FONTS).filter(function (id) { return id === 'manrope' || PRIVATE_FONTS.indexOf(id) >= 0; }), controls: ['icons', 'both', 'text'], focus: ['type', 'glass'], material: ['soft', 'frost', 'tint'] };
+  var LOOK_VALUES = { bg: ['dark', 'light', 'photo', 'ambient', 'video'], layout: ['list', 'dock'], apps: ['icons', 'both', 'text'], font: Object.keys(FONTS).filter(function (id) { return id === 'manrope' || PRIVATE_FONTS.indexOf(id) >= 0; }), controls: ['icons', 'both', 'text'], focus: ['type', 'glass'], material: ['soft', 'frost', 'tint'] };
   var LOOK_NAMES = { bg: 'Background', layout: 'Layout', apps: 'Apps', font: 'Font', controls: 'Home controls', focus: 'Focus', material: 'Material' };
-  var VALUE_NAMES = { dark: 'Dark', light: 'Light', photo: 'Photo', video: 'Aerial video', list: 'List', dock: 'Dock', type: 'Type', glass: 'Glass', soft: 'Soft', frost: 'Frost', tint: 'Clear tint', icons: 'Icons', both: 'Icons and text', text: 'Text' };
+  var VALUE_NAMES = { dark: 'Dark', light: 'Light', photo: 'Photo', ambient: 'Ambient photos', video: 'Aerial video', list: 'List', dock: 'Dock', type: 'Type', glass: 'Glass', soft: 'Soft', frost: 'Frost', tint: 'Clear tint', icons: 'Icons', both: 'Icons and text', text: 'Text' };
   var UTIL = { art: ['Screensaver', 'art'], apps: ['All apps', 'apps'], arrange: ['Arrange', 'arrange'], settings: ['Settings', 'settings'] };
   var APP_VERSION = '0.8.0'; // fallback only; the live value comes from the manifest (package.json)
   var MSG = {
@@ -72,6 +81,7 @@
 
   /* ---------- State ---------- */
   var REDUCED_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var lastWall = {};   // last wallpaper id used in each photo-like bg, to restore on bg switch
   var S = {
     variant: 'B', geom: 'broad', c: null, stack: null,
     sel: null, selIdx: 0, lastUtil: 0, appsFocus: null, settingsFocus: 'background', appearanceFocus: 'bg', detailFocus: {},
@@ -91,8 +101,10 @@
 
   /* ---------- Helpers ---------- */
   function app(id) { for (var i = 0; i < APPS.length; i++) if (APPS[i].id === id) return APPS[i]; return null; }
-  function wall(id) { for (var i = 0; i < WALLS.length; i++) if (WALLS[i].id === id) return WALLS[i]; return null; }
-  function wallIndex(id) { for (var i = 0; i < WALLS.length; i++) if (WALLS[i].id === id) return i; return 0; }
+  function wall(id) { var i; for (i = 0; i < WALLS.length; i++) if (WALLS[i].id === id) return WALLS[i]; for (i = 0; i < AMBIENT.length; i++) if (AMBIENT[i].id === id) return AMBIENT[i]; return null; }
+  function wallThumb(id) { var w = wall(id); return w && w.remote ? (w.thumb || w.src) : WP + id + '-thumb.jpg'; }
+  function indexIn(p, id) { for (var i = 0; i < p.length; i++) if (p[i].id === id) return i; return -1; }
+  function wallIndex(id) { return Math.max(0, indexIn(pool(), id)); }
   function frostClass(w) { var i = [.12, .20, .30, .36, .44].indexOf(w.frostVeil); return i > 0 ? ' fv-' + (i + 1) : ''; }
   function wallClasses(w) { return frostClass(w) + (w.listColumn ? ' lc-' + w.listColumn : '') + (w.dockQuiet ? ' db-quiet' : '') + (w.clockMist ? ' tl-mist' : ''); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -341,7 +353,7 @@
     });
     if (!h.length) h = PRIMARY.slice();
     (Array.isArray(s.recent) ? s.recent : []).forEach(function (id) { if (safeId(id) && app(id) && h.indexOf(id) < 0 && recent.indexOf(id) < 0 && recent.length < 5) recent.push(id); });
-    return {
+    var c = {
       bg: pick(modern.bg, LOOK_VALUES.bg, legacyList ? 'dark' : 'photo'), layout: pick(modern.layout, LOOK_VALUES.layout, legacyList ? 'list' : 'dock'),
       apps: pick(modern.apps, LOOK_VALUES.apps, legacyList ? 'text' : 'both'), controls: pick(modern.controls, LOOK_VALUES.controls, 'both'),
       focus: pick(modern.focus, LOOK_VALUES.focus, legacyList ? 'type' : 'glass'), material: pick(modern.material, LOOK_VALUES.material, 'soft'),
@@ -349,6 +361,16 @@
       home: h, recent: recent, lastApp: h.indexOf(s.lastApp) >= 0 ? s.lastApp : h[0],
       mode: pick(s.mode, MODES.map(function (m) { return m.id; }), 'fixed')
     };
+    // The Ambient pool is remote and can be empty or refreshed, so keep bg and wall consistent.
+    if (c.bg === 'ambient' && !ambientOn()) c.bg = 'photo';
+    c.wall = validWall(c.bg, c.wall);
+    return c;
+  }
+  // Keep wall on the pool its bg draws from; fall back to a random entry when it drifted.
+  function validWall(bg, id) {
+    var p = poolFor(bg), i;
+    for (i = 0; i < p.length; i++) if (p[i].id === id) return id;
+    return p.length ? p[Math.floor(Math.random() * p.length)].id : WALLS[0].id;
   }
   function serialise(c) {
     var out = {};
@@ -366,7 +388,7 @@
     var saved = load(), initial; S.c = clean(saved); initial = next(S.c.home.slice(), S.c.recent.slice());
     S.stack = [{ id: 'home', f: { zone: 'apps', u: 0 } }];
     S.sel = S.c.lastApp; S.selIdx = S.c.home.indexOf(S.sel);
-    if (saved && initial.mode === 'open') initial.wall = WALLS[(wallIndex(initial.wall) + 1) % WALLS.length].id;
+    if (saved && initial.mode === 'open') { var ip = poolFor(initial.bg); if (ip.length) initial.wall = ip[(Math.max(0, indexIn(ip, initial.wall)) + 1) % ip.length].id; }
     // Keep the old schema keys alongside the builder values for in-place updates.
     try { localStorage.setItem(KEY, JSON.stringify(serialise(initial))); S.c = initial; storageOk = true; } catch (e) { storageOk = false; }
   }
@@ -904,16 +926,26 @@
   }
   function detailSections(t) {
     var flat = S.c.bg !== 'photo', inactive = !materialApplies();
+    var rotatable = !isPhotoBg();   // rotation + bundled gallery both gated on a photo-like bg
     function options(axis, values, disabled) { return values.map(function (value) { return choice(axis, value, disabled); }); }
     if (t.group === 'inputs') return [{ id: 'inputs', title: '', items: t.inputs.length ? t.inputs.map(function (input) {
       return { action: 'input.' + input.number, label: input.name, description: input.active ? 'Active' : input.connected ? 'Connected' : 'Disconnected — may be asleep' };
     }) : [{ action: 'inputs.retry', label: t.loading ? 'Loading inputs…' : 'Try again', disabled: t.loading }],
       reason: t.inputError || (!t.loading && !t.inputs.length ? 'No HDMI inputs were reported by this TV.' : '') }];
-    if (t.group === 'background') return [
-      { id: 'bg', title: 'Background type', items: options('bg', window.CleanFrameAerial && window.CleanFrameAerial.available ? ['photo', 'video', 'light', 'dark'] : ['photo', 'light', 'dark']) },
-      { id: 'wall', title: 'Wallpaper', items: [{ action: 'background.wallpaper', label: wall(S.c.wall).name, thumbnail: true, disabled: flat }] },
-      { id: 'rotation', title: 'Rotation', items: [{ action: 'background.rotation', label: mode().name, disabled: flat }], reason: flat ? 'Choose Photo to use wallpaper and rotation.' : '' }
-    ];
+    if (t.group === 'background') {
+      var bgTypes = ['photo'];
+      if (ambientOn()) bgTypes.push('ambient');
+      if (window.CleanFrameAerial && window.CleanFrameAerial.available) bgTypes.push('video');
+      bgTypes.push('light', 'dark');
+      var wallRow = S.c.bg === 'ambient'
+        ? { id: 'wall', title: 'Source', items: [{ action: 'background.ambient', label: AMBIENT.length + ' ambient photos', disabled: true }], reason: 'Rotates across every ambient photo. Hotlinked, so a photo may be skipped if it is gone.' }
+        : { id: 'wall', title: 'Wallpaper', items: [{ action: 'background.wallpaper', label: wall(S.c.wall).name, thumbnail: true, disabled: flat }] };
+      return [
+        { id: 'bg', title: 'Background type', items: options('bg', bgTypes) },
+        wallRow,
+        { id: 'rotation', title: 'Rotation', items: [{ action: 'background.rotation', label: mode().name, disabled: rotatable }], reason: rotatable ? 'Choose Photo or Ambient photos to rotate the background.' : '' }
+      ];
+    }
     if (t.group === 'layout') return [
       { id: 'layout', title: 'Layout', horizontal: true, items: options('layout', ['list', 'dock']) },
       { id: 'apps', title: 'App display', horizontal: true, items: options('apps', ['text', 'icons', 'both']) },
@@ -956,7 +988,7 @@
   }
   function applyRotation(value) {
     var c;
-    if (S.c.bg !== 'photo') return;
+    if (!isPhotoBg()) return;
     S.err = null; S.lookError = null;
     if (value === S.c.mode) return;
     c = next(S.c.home.slice(), S.c.recent.slice()); c.mode = value;
@@ -982,6 +1014,13 @@
       if (error && error.row === 'mode') applyRotation(error.patch.mode);
       else if (error) setLook(error.patch, { row: error.row });
     } else if (item.axis === 'mode') applyRotation(item.value);
+    else if (item.axis === 'bg') {
+      patch.bg = item.value;
+      // Switching between Photo and Ambient swaps the pool, so move wall onto it,
+      // preferring the last wallpaper used in that mode.
+      if (isPhotoBg(item.value)) patch.wall = validWall(item.value, lastWall[item.value] || S.c.wall);
+      setLook(patch, { row: 'bg' });
+    }
     else if (item.axis) { patch[item.axis] = item.value; setLook(patch, { row: item.axis }); }
     else if (item.action === 'background.wallpaper') openWallpaper();
     else if (item.action === 'background.rotation') openAppearance('rotation');
@@ -1096,9 +1135,10 @@
     }).join('');
   }
   function render() {
+    if (isPhotoBg()) lastWall[S.c.bg] = S.c.wall;   // remember the wallpaper per photo-like mode
     var t = top(), sheet = !!V[t.id].sheet, shown = wall(S.shown ? S.shown.wall : S.c.wall), palette = ADAPTIVE_INK[shown.id];
     var adaptive = applyAdaptiveInk(palette), tr = adaptive && palette.tr ? palette.tr.pol : shown.ut.tr, br = adaptive && palette.br ? palette.br.pol : shown.ut.br;
-    stage.className = 'stage bg-' + S.c.bg + ' l-' + S.c.layout + ' v-' + S.variant + ' m-' + (materialApplies() ? S.c.material : 'none') + ' f-' + S.c.focus + ' a-' + S.c.apps + ' u-' + S.c.controls + ' g-' + S.geom + ' tone-' + shown.tone + ' tr-' + tr + ' br-' + br + wallClasses(shown) + inkRungClasses(palette, adaptive) + ' at-' + t.id + ' font-' + homeFont() + (homeFont() !== 'manrope' ? ' font-custom' : '') + (S.fontSwitch ? ' is-font-switch' : '') + (adaptive ? ' has-adaptive-ink adaptive-tl-' + palette.tl.pol : '') + (!adaptive && shown.clockInk ? ' has-clock-ink' : '') + (!adaptive && shown.dockClockInk ? ' has-dock-clock-ink' : '') + (registeredMaterial(shown.id) ? ' registered-material' : '') + (sheet ? ' is-sheet' : '') + (S.reflow ? ' is-reflow' : '');
+    stage.className = 'stage bg-' + (S.c.bg === 'ambient' ? 'photo is-ambient' : S.c.bg) + ' l-' + S.c.layout + ' v-' + S.variant + ' m-' + (materialApplies() ? S.c.material : 'none') + ' f-' + S.c.focus + ' a-' + S.c.apps + ' u-' + S.c.controls + ' g-' + S.geom + ' tone-' + shown.tone + ' tr-' + tr + ' br-' + br + wallClasses(shown) + inkRungClasses(palette, adaptive) + ' at-' + t.id + ' font-' + homeFont() + (homeFont() !== 'manrope' ? ' font-custom' : '') + (S.fontSwitch ? ' is-font-switch' : '') + (adaptive ? ' has-adaptive-ink adaptive-tl-' + palette.tl.pol : '') + (!adaptive && shown.clockInk ? ' has-clock-ink' : '') + (!adaptive && shown.dockClockInk ? ' has-dock-clock-ink' : '') + (registeredMaterial(shown.id) ? ' registered-material' : '') + (sheet ? ' is-sheet' : '') + (S.reflow ? ' is-reflow' : '');
     if (window.CleanFrameAerial) {
       if (S.c.bg === 'video' || screensaver) { var poster = $('aerialPoster'); if (poster) poster.src = WP + shown.id + '.jpg'; }
       window.CleanFrameAerial.sync(S.c.bg === 'video' || screensaver);
@@ -1489,7 +1529,7 @@
           var swatch = item.axis === 'bg', body = '';
           if (swatch || item.thumbnail) body += item.value === 'light' || item.value === 'dark'
             ? '<span class="setting-swatch swatch-' + item.value + '" aria-hidden="true"></span>'
-            : '<img class="setting-swatch" src="' + WP + S.c.wall + '-thumb.jpg" alt="">';
+            : '<img class="setting-swatch" src="' + wallThumb(S.c.wall) + '" alt="">';
           body += '<span class="setting-copy"><span class="setting-name">' + esc(item.label) + '</span>'
             + (item.description ? '<span class="setting-description">' + esc(item.description) + '</span>' : '') + '</span>';
           if (!item.axis) body += icon('right', 'setting-forward');
@@ -1722,7 +1762,22 @@
   }
   function swapImg(k, im) { var old = IMG[k]; if (old === im) return; im.style.cssText = old.style.cssText; if (old.id) im.id = old.id; old.parentNode.replaceChild(im, old); IMG[k] = im; }
   function bundleKey(look) { return look.wall + '|' + look.material; }
+  // Remote Ambient photos ship no pre-rendered glass, so only the photo itself loads;
+  // if the hotlinked URL is gone, fall back to a bundled wallpaper so the home still paints.
+  function loadRemoteBundle(look, w, token, done) {
+    function attempt(src, fallback) {
+      var im = makeImg('photo', src);
+      whenReady(im, function (ok) {
+        if (token !== wallToken) return;
+        if (!ok && fallback) { attempt(fallback, null); return; }
+        done(ok ? { key: bundleKey(look), imgs: { photo: im } } : null);
+      });
+    }
+    attempt(w.src, WP + (WALLS.length ? WALLS[0].id : 'misty') + '.jpg');
+  }
   function loadBundle(look, token, done) {
+    var w = wall(look.wall);
+    if (w && w.remote) { loadRemoteBundle(look, w, token, done); return; }
     var imgs = { photo: makeImg('photo', WP + look.wall + '.jpg'), bg: makeImg('sheet-bg', WP + look.wall + '-panel.jpg') }, keys, left, allOk = true;
     imgs.mat = makeImg('mat-img', matSrc(look.wall, look.material));
     imgs.field = makeImg('ph-field-img', fieldSrc(look.wall, look.material));
@@ -1797,7 +1852,7 @@
       if (document.hidden) { finish(loadedBundle); return; }
       window.requestAnimationFrame(function () { if (!failed && token === wallToken) finish(loadedBundle); });
     }
-    needs = target.bg === 'photo' && S.bundleKey !== bundleKey(target) && (!S.shown || S.shown.bg !== 'photo' || target.wall !== S.c.wall || materialApplies(target));
+    needs = isPhotoBg(target.bg) && S.bundleKey !== bundleKey(target) && (!S.shown || !isPhotoBg(S.shown.bg) || target.wall !== S.c.wall || materialApplies(target));
     needsFont = !fontMetrics[target.font]; imageDone = !needs; fontDone = !needsFont;
     if (!needs && !needsFont) { finish(null); return; }
     S.pending = { patch: changes, target: target, row: opts.row || (needsFont ? 'font' : S.appearanceFocus), transient: !!opts.transient, preview: false };
@@ -1828,14 +1883,14 @@
   }
   function restoreLook() {
     cancelLook(); S.previewBundle = null;
-    if (S.c.bg === 'photo' && committedBundle && committedBundle.key === bundleKey(S.c)) installBundle(committedBundle, S.c);
-    else if (S.c.bg !== 'photo' || S.bundleKey === bundleKey(S.c)) installBundle(null, S.c);
+    if (isPhotoBg() && committedBundle && committedBundle.key === bundleKey(S.c)) installBundle(committedBundle, S.c);
+    else if (!isPhotoBg() || S.bundleKey === bundleKey(S.c)) installBundle(null, S.c);
     else setLook({}, { transient: true });
   }
 
   /* ---------- Lifecycle and remote input ---------- */
   var clockTimer = 0, rotationTimer = 0, activeSince = 0, activeMs = 0, rotationKey = '';
-  function rotationActive() { return !document.hidden && top().id === 'home' && S.c.bg === 'photo' && !S.pending && mode().min > 0; }
+  function rotationActive() { return !document.hidden && top().id === 'home' && isPhotoBg() && !S.pending && mode().min > 0; }
   function pauseRotation() {
     if (activeSince) { activeMs += Date.now() - activeSince; activeSince = 0; }
     clearTimeout(rotationTimer); rotationTimer = 0;
@@ -1849,7 +1904,7 @@
     activeSince = Date.now();
     rotationTimer = setTimeout(function () {
       pauseRotation(); activeMs = 0;
-      if (rotationActive()) setLook({ wall: WALLS[(wallIndex(S.c.wall) + 1) % WALLS.length].id }, { row: 'bg' });
+      if (rotationActive()) { var rp = pool(); if (rp.length) setLook({ wall: rp[(wallIndex(S.c.wall) + 1) % rp.length].id }, { row: 'bg' }); }
     }, Math.max(10, mode().min * QA.minuteMs - activeMs));
   }
   function updateClock() {
@@ -1944,7 +1999,7 @@
     else {
       release();
       armIdle();
-      if (S.c.bg === 'photo' && !S.pending && !S.previewBundle && (!committedBundle || S.bundleKey !== bundleKey(S.c))) setLook({}, { transient: true, startup: true });
+      if (isPhotoBg() && !S.pending && !S.previewBundle && (!committedBundle || S.bundleKey !== bundleKey(S.c))) setLook({}, { transient: true, startup: true });
       refreshInputsOnReturn(); after(); updateClock(); focusStage();
     }
   });

@@ -32,6 +32,19 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 .tone-light .ut-dim{background:radial-gradient(ellipse 640px 240px at 1620px 104px,rgba(10,8,6,.30),rgba(10,8,6,0))}
 .bg-photo .ut-dim{display:block}
 .bg-dark .bg,.bg-light .bg{display:none}
+/* Ambient photos render through the Photo path but ship no pre-rendered glass, so hide the
+   material imagery and lay a fixed readability wash over the photo (bright-safe, keeps light ink). */
+.is-ambient .mat-img,.is-ambient .ph-field-img,.is-ambient .sheet-bg{display:none}
+.is-ambient .bg::after{content:"";position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:1;background:linear-gradient(to top,rgba(6,9,14,.78) 0%,rgba(6,9,14,.42) 20%,rgba(6,9,14,0) 46%),linear-gradient(115deg,rgba(6,9,14,.45) 0%,rgba(6,9,14,0) 42%)}
+.is-ambient.l-list .bg::after{background:linear-gradient(to top,rgba(6,9,14,.70) 0%,rgba(6,9,14,.30) 24%,rgba(6,9,14,0) 52%),linear-gradient(105deg,rgba(6,9,14,.60) 0%,rgba(6,9,14,.18) 34%,rgba(6,9,14,0) 56%)}
+/* The quiet controls stay low-contrast by design; curated wallpapers suit them, but an
+   uncontrolled ambient photo can have a bright corner, so give the controls a dark halo
+   and a soft dim behind the cluster (top-right in Dock, bottom-right in List). */
+.is-ambient .quiet-utils .u{opacity:.84;text-shadow:0 1px 3px rgba(6,9,14,.8),0 2px 12px rgba(6,9,14,.55)}
+.is-ambient .quiet-utils .u.is-idle{opacity:.62}
+.is-ambient .clock{text-shadow:0 2px 6px rgba(6,9,14,.6)}
+.is-ambient .ut-dim{background:radial-gradient(ellipse 760px 320px at 1600px 104px,rgba(6,9,14,.46),rgba(6,9,14,0))}
+.is-ambient.l-list .ut-dim{background:radial-gradient(ellipse 720px 380px at 1640px 902px,rgba(6,9,14,.5),rgba(6,9,14,0))}
 .is-sheet .home,.is-sheet .bg{visibility:hidden}
 
 /* Caption: the clock, or the name of the mode Home is in */

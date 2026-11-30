@@ -1,5 +1,5 @@
 window.CF_MANIFEST = {
-  "version": "bundled",
+  "version": "d335934",
   "name": "0.8.0",
   "css": [
     "assets/fonts.css",
@@ -13,6 +13,7 @@ window.CF_MANIFEST = {
     "device.js",
     "assets/icons/metrics.js",
     "assets/wallpapers/catalog.js",
+    "assets/ambient/catalog.js",
     "assets/adaptive-ink.js",
     "assets/font-catalog.js",
     "main.js"
