@@ -3,9 +3,19 @@ name: Pages
 # Publishes the app/ directory as the self-updating copy the TVs load from
 # https://<owner>.github.io/CleanFrame/ . Version is stamped from the commit SHA so
 # every change is a new version the installed widget picks up on its next launch.
+#
+# The same deploy publishes the Apps2Samsung independent-repository manifest
+# (repository.json.signed + repository.pem) next to the app, so Apps2Samsung's
+# "Your sources" shows CleanFrame's real version, icon and screenshot. That manifest
+# must be re-signed at least every 7 days, so this also runs on a daily schedule and
+# whenever a release is published.
 on:
   push:
     branches: [main]
+  release:
+    types: [published]
+  schedule:
+    - cron: '17 4 * * *'   # daily, to keep the signed manifest fresh (<7 days old)
   workflow_dispatch:
 
 permissions:
@@ -30,6 +40,11 @@ jobs:
           python-version: '3.12'
       - name: Stamp version
         run: python3 scripts/make-manifest.py "${{ github.sha }}"
+      - name: Build and sign the Apps2Samsung repository manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLEANFRAME_REPO_KEY: ${{ secrets.CLEANFRAME_REPO_KEY }}
+        run: python3 scripts/make-repository.py app
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

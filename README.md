@@ -30,6 +30,22 @@ This fork was exercised on a **Samsung UN43AU8000FXZC, Tizen 6.5, 32-bit ARM** â
 
 `.github/workflows/release.yml` attaches an unsigned public-font `.wgt` to each `vX.Y.Z` tag for reference â€” installing still needs a locally-signed widget.
 
+### Install via Apps2Samsung
+
+CleanFrame is published as an [Apps2Samsung](https://apps2samsung.com) **independent repository**, so you can install and auto-update it from a phone without building anything. In Apps2Samsung, add a source with this URL:
+
+```
+https://am2222.github.io/CleanFrame/repository.json.signed
+```
+
+Approve the key fingerprint when prompted:
+
+```
+63b94e126c1f7cf730803364ccf1e208d7fe36afff173c74342cf5b9e2b62108
+```
+
+Apps2Samsung then shows CleanFrame's real version, icon and screenshot, signs the widget with your own certificate, and offers updates. The manifest is built and re-signed by `pages.yml` (via `scripts/make-repository.py`, daily and on each release); the signing key lives only in the `CLEANFRAME_REPO_KEY` Actions secret. Adding a bare GitHub repo URL instead works but only shows the asset's upload date, not the version.
+
 **Use it at your own risk.** The web launcher targets Tizen 5.0 and later for installation, with [owner reports](docs/compatibility.md) across several models. That minimum is not a promise that every device flow is verified. The TV setup scripts and native Home helpers still reflect specific computers and firmware, so adapt them and test on your own hardware.
 
 I highly recommend forking it and building on top of it, ideally with a coding agent that can help you understand and adapt the setup. Start with the browser preview, make the interface your own, then work through TV installation when you're ready. Native Home/startup changes need particular care; the setup guide covers the risks and recovery steps.
