@@ -633,3 +633,27 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 .l-list .quiet-utils.is-text .u-content>*+*{margin-left:0;margin-right:0}
 .quiet-utils.is-text .u-content>*+*{margin-left:0}
 .l-list .quiet-utils.is-text .u .u-content>*+*{margin-right:0}
+
+/* ---------- Aerial video background ----------
+   AVPlay draws on a hardware plane beneath the page, so every layer above it must be
+   transparent. Glass materials are pre-rendered from wallpapers and cannot blur live
+   video, so this background uses the dark ink and plain scrims for legibility. */
+#aerialPlayer,#aerialVideo{position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;object-fit:cover;background:transparent}
+html:not(.has-aerial) #aerialPlayer,html:not(.has-aerial) #aerialVideo{display:none}
+/* Still wallpaper shown instantly while the first video frame is still loading,
+   then faded out once 'aerial-ready' is set. Covers the few-second video start. */
+#aerialPoster{position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;object-fit:cover;background:#0d0d0d;opacity:1;transition:opacity 600ms linear;display:none}
+html.has-aerial #aerialPoster{display:block}
+html.has-aerial.aerial-ready #aerialPoster{opacity:0}
+html.has-aerial,html.has-aerial body,.bg-video,.bg-video .scene{background:transparent}
+.stage{z-index:1}
+.bg-video{--mute:rgba(246,241,231,.78);--faint:rgba(246,241,231,.58);--line:rgba(246,241,231,.18);--knock:#0d0d0d;--ink:#f6f1e7;--plate:rgba(255,250,240,.22);--plate-edge:inset 0 1px 0 rgba(255,250,240,.2);--lift:rgba(255,250,240,.32)}
+.bg-video .photo,.bg-video .ph-field-img,.bg-video .mat-img,.bg-video .sheet-bg{display:none}
+.bg-video .ph-field{background:rgba(8,12,14,.28)}
+.bg-video .mat{background:rgba(8,12,14,.22)}
+.bg-video.at-appearance .scene,.bg-video.at-wallpaper .scene{background:#0d0d0d;box-shadow:0 0 0 4px var(--line)}
+html.aerial-html5.has-aerial{background:#000}
+/* Screensaver: the Aerial video (z-index 0, under the page) fills the screen and
+   the Home UI is hidden. Any key or click exits (handled in JS). */
+html.screensaver .stage{background:transparent}
+html.screensaver .scene,html.screensaver .appearance,html.screensaver .sheet,html.screensaver .focus-status{visibility:hidden}

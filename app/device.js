@@ -116,7 +116,9 @@
     } catch (err) { finish(failure(err)); }
   }
   function home(done) { launchApp('com.samsung.tv.csfs', done); }
-  function settings(done) { launchApp('com.samsung.tv.coba.setting', done); }
+  /* Many TVs (e.g. AU-series) have no launchable full Settings app; the Quick
+     Settings panel is the closest reachable surface. */
+  function settings(done) { launchApp('com.samsung.tv.quickpanel', done); }
   function apps(done) {
     if (!api()) { unavailable(done); return; }
     // Large installed catalogues can take longer than a launch response.
