@@ -28,6 +28,7 @@ JS = [
     'device.js',
     'assets/icons/metrics.js',
     'assets/wallpapers/catalog.js',
+    'assets/ambient/catalog.js',
     'assets/adaptive-ink.js',
     'assets/font-catalog.js',
     'main.js',
