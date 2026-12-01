@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.12.1](https://github.com/am2222/CleanFrame/compare/v0.12.0...v0.12.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **apps2samsung:** list CleanFrame by name instead of its release tag ([0de0efb](https://github.com/am2222/CleanFrame/commit/0de0efb6e8483d3462c2dda79b60735094b93892))
+* **apps2samsung:** list CleanFrame by name instead of its release tag ([5979bb0](https://github.com/am2222/CleanFrame/commit/5979bb044b5c419614d7f5035a208302f136f570))
+
 ## [0.12.0](https://github.com/am2222/CleanFrame/compare/v0.11.3...v0.12.0) (2026-12-01)
 
 
