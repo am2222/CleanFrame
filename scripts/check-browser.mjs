@@ -405,7 +405,7 @@ try {
         const scale = document.getElementById('stage').getBoundingClientRect().width / 1920;
         return elements.map(e => (e.querySelector('.ico').getBoundingClientRect().left - e.querySelector('.settings-group-copy').getBoundingClientRect().right) / scale);
       });
-      check('Settings group arrows stay separate from their copy at ' + width, groups.length === 6 && groups.every(gap => gap >= 31.5), groups);
+      check('Settings group arrows stay separate from their copy at ' + width, groups.length === 8 && groups.every(gap => gap >= 31.5), groups);
       await wallpaper();
       const caption = await current.locator('.wallpaper-preview-name').evaluate(e => {
         const scale = document.getElementById('stage').getBoundingClientRect().width / 1920;
@@ -600,10 +600,249 @@ try {
     check('No prototype lab controls in production', await current.evaluate(() => !document.querySelector('[data-lab], #lab, #side') && !document.querySelector('script[src*="prototype"]')));
     const before = (await state()).look; await current.reload(); await ready(); check('Appearance survives reload', same((await state()).look, before));
   });
+  await run('Frame-rate overlay', async () => {
+    await page(); await scene('settings');
+    check('QA exposes the frame-rate switch', await current.evaluate(() => typeof ShoreQA.fps === 'function'));
+    for (let i = 0; i < 5; i++) await current.keyboard.press('Digit0');
+    const overlay = current.locator('#fpsOverlay');
+    await current.waitForFunction(() => /^\d+ fps · lowest \d+ \(10 s\)$/.test((document.getElementById('fpsOverlay') || {}).textContent || ''), null, { timeout: 2500 });
+    check('Five presses of 0 on Settings show the frame rate', await overlay.isVisible());
+    check('The overlay never takes pointer or layout space', await current.evaluate(() => { const s = getComputedStyle(document.getElementById('fpsOverlay')); return s.pointerEvents === 'none' && (s.position === 'fixed' || s.position === 'absolute'); }));
+    for (let i = 0; i < 5; i++) await current.keyboard.press('Digit0');
+    check('Five more presses hide it', !(await overlay.isVisible()));
+    await nav('back'); for (let i = 0; i < 5; i++) await current.keyboard.press('Digit0');
+    check('Presses of 0 away from Settings do nothing', !(await overlay.isVisible()));
+  });
+  await run('Media sign-in', async () => {
+    let polls = 0;
+    const json = body => ({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: JSON.stringify(body) });
+    await page({}, async p => {
+      await p.route(/^http:\/\/(jf|seerr|down)\.test/, route => {
+        const u = new URL(route.request().url()), m = route.request().method();
+        if (m === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
+        if (u.hostname === 'down.test') return route.fulfill({ status: 503, body: '' });
+        const routes = {
+          '/System/Info/Public': { ServerName: 'home' },
+          '/QuickConnect/Initiate': { Secret: 's1', Code: '123456' },
+          '/Users/AuthenticateWithQuickConnect': { AccessToken: 't1', User: { Id: 'u1', Name: 'Sam' } },
+          '/api/v1/status': { version: '3.5.2' },
+          '/api/v1/auth/me': { id: 1 }
+        };
+        if (u.pathname === '/QuickConnect/Connect') return route.fulfill(json({ Authenticated: ++polls >= 2 }));
+        return route.fulfill(json(routes[u.pathname] || {}));
+      });
+    });
+    current.__expectedFailures.push('down.test');
+    await scene('settings');
+    const overview = async () => current.locator('[data-action="settings.group.media"]').innerText();
+    check('Settings lists Media, off at first', /Media\s+Off/.test(await overview()), await overview());
+    await act('settings.group.media');
+    const typeInto = async (action, text) => {
+      await act(action);
+      const input = current.locator('#textEntry input');
+      await input.waitFor({ state: 'visible' });
+      await input.fill(text); await input.press('Enter');
+      await current.locator('#textEntry').waitFor({ state: 'hidden' });
+    };
+    await typeInto('media.jfServer', 'down.test:8096');
+    await current.waitForFunction(() => /Couldn.t reach that server/.test(document.getElementById('stage').innerText));
+    check('An unreachable address is reported and not saved', (await current.evaluate(() => CleanFrameMedia.state().jellyfin)) === 'off');
+    await typeInto('media.jfServer', 'jf.test:8096');
+    await current.waitForFunction(() => CleanFrameMedia.state().jellyfin === 'signed-out');
+    check('The Jellyfin address is shown normalised', /http:\/\/jf\.test:8096/.test(await current.locator('#stage').innerText()));
+    await act('media.jfSignIn');
+    await current.waitForFunction(() => /123456/.test(document.getElementById('stage').innerText));
+    check('Sign in shows the Quick Connect code', true);
+    await current.waitForFunction(() => /Signed in as Sam/.test(document.getElementById('stage').innerText), null, { timeout: 8000 });
+    await typeInto('media.seerrServer', 'seerr.test:5055');
+    await current.waitForFunction(() => CleanFrameMedia.state().seerr === 'signed-out');
+    await typeInto('media.seerrKey', 'key-1');
+    await current.waitForFunction(() => CleanFrameMedia.state().seerr === 'signed-in');
+    await nav('back');
+    check('Overview shows both services', /Media\s+Jellyfin and Seerr/.test(await overview()), await overview());
+    await current.reload(); await ready(); await scene('settings');
+    check('Sign-in survives a restart', /Jellyfin and Seerr/.test(await overview()));
+  });
+  await run('Media line', async () => {
+    const json = body => ({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: JSON.stringify(body) });
+    const signedIn = JSON.stringify({ jf: {}, seerr: { url: 'http://seerr.test:5055', key: 'k' } });
+    const film = i => ({ id: 10 + i, mediaType: 'movie', title: 'A Very Long Film Title Number ' + i + ' That Keeps Going Well Past The Edge Of The Line', releaseDate: '2024-05-01', voteAverage: 7.94 });
+    const setup = signed => async p => {
+      if (signed) await p.addInitScript(v => { localStorage.setItem('cf.media.v1', v); localStorage.removeItem('cf.media.peek.v1'); }, signedIn);
+      await p.route(/^http:\/\/seerr\.test/, route => {
+        const u = new URL(route.request().url());
+        if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
+        if (u.pathname === '/api/v1/discover/trending') return route.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*' }, body: '' });
+        const r = { '/api/v1/settings/public': { discoverRegion: 'CA' }, '/api/v1/watchproviders/movies': [{ id: 8, name: 'Netflix' }],
+          '/api/v1/discover/movies': { results: [0, 1, 2].map(film) }, '/api/v1/discover/tv': { results: [] } }[u.pathname];
+        return route.fulfill(json(r || {}));
+      });
+    };
+    const dockBox = () => current.evaluate(() => { const b = document.querySelector('.dock').getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; });
+    await page({}, setup(false)); await scene('home');
+    const plain = await dockBox();
+    await current.waitForTimeout(600);
+    check('No line while Media is off', !(await current.locator('#mediaLine.is-on').count()));
+    await closePage();
+    await page({}, setup(true)); await scene('home');
+    current.__expectedFailures.push('/api/v1/discover/trending');
+    await current.waitForFunction(() => document.querySelector('#mediaLine.is-on'), null, { timeout: 4000 });
+    const text = await current.evaluate(() => [...document.querySelectorAll('#mediaLine > *')].map(e => e.textContent));
+    check('The focused streaming app shows one of its popular titles', text[0] === 'Popular on Netflix' && /^A Very Long Film Title Number \d/.test(text[1]) && text[2] === '★ 7.9 · 2024 · Film', text);
+    { const lines = await current.evaluate(() => [...document.querySelectorAll('#mediaLine > *')].map(e => [Math.round(e.getBoundingClientRect().height), parseFloat(getComputedStyle(e).lineHeight), getComputedStyle(e).whiteSpace])); check('Each line stays on one line', lines.every(([h, lh, ws]) => h <= lh + 1 && ws === 'nowrap'), lines); }
+    check('The line never moves the dock', same(await dockBox(), plain), { plain, now: await dockBox() });
+    const stremio = (await call('actions')).find(a => a === 'home.app.stremio');
+    if (stremio) { await nav('left'); while ((await state()).focusAction !== 'home.app.stremio' && (await state()).focusAction?.startsWith('home.app.')) await nav('left'); }
+    await current.waitForTimeout(700);
+    check('A failed request shows no line', !(await current.locator('#mediaLine.is-on').count()), await current.evaluate(() => document.getElementById('mediaLine').textContent));
+    await scene('settings');
+    check('The line is hidden behind Settings', !(await current.locator('#mediaLine').isVisible()) || !(await current.locator('#mediaLine.is-on').count()));
+  });
+  await run('Ambient library from Jellyfin', async () => {
+    const jpg = readFileSync(root + 'app/assets/wallpapers/alpine-thumb.jpg');
+    const entry = i => ({ id: 'jf-m' + i, name: 'Film ' + i, src: 'http://jf.test:8096/Items/m' + i + '/Images/Backdrop?maxWidth=1920', glass: 'http://jf.test:8096/Items/m' + i + '/Images/Backdrop?maxWidth=48',
+      accent: '#817365', library: 'jellyfin', remote: true, tone: 'dark', ut: { tr: 'dark', br: 'dark' }, caption: { title: 'Film ' + i, meta: '2020 · Film' } });
+    const seed = signed => async p => {
+      await p.addInitScript(([signed, cache]) => {
+        localStorage.setItem('cf.media.v1', JSON.stringify(signed ? { jf: { url: 'http://jf.test:8096', token: 't', userId: 'u1', deviceId: 'd' }, seerr: {} } : { jf: {}, seerr: {} }));
+        localStorage.setItem('cf.media.backdrops.v1', JSON.stringify({ at: Date.now(), list: cache }));
+      }, [signed, [0, 1, 2, 3, 4].map(entry)]);
+      await p.route(/^http:\/\/jf\.test/, route => route.fulfill({ status: 200, contentType: 'image/jpeg', headers: { 'access-control-allow-origin': '*' }, body: jpg }));
+    };
+    await page({}, seed(true));
+    await group('background'); await act('choice.bg.ambient');
+    await current.waitForFunction(() => !ShoreQA.state().pending);
+    await act('background.library');
+    check('Your library is offered next to the bundled libraries', (await call('actions')).includes('choice.lib.jellyfin'), await call('actions'));
+    check('It is called Your library', /Your library/.test(await current.locator('#stage').innerText()));
+    await act('choice.lib.jellyfin');
+    await current.waitForFunction(() => !ShoreQA.state().pending && /^jf-/.test(ShoreQA.state().shown.wall), null, { timeout: 8000 });
+    check('Choosing Library shows one of your backdrops', /^jf-m\d$/.test((await state()).shown.wall));
+    await nav('back'); await nav('back'); await scene('home');
+    const cap = current.locator('#ambientCaption');
+    await cap.waitFor({ state: 'visible' });
+    check('The backdrop is captioned with its title', /^Film \d · 2020 · Film$/.test(await cap.textContent()), await cap.textContent());
+    const box = await cap.evaluate(e => { const b = e.getBoundingClientRect(), s = document.getElementById('stage').getBoundingClientRect(); return { right: (s.right - b.right) * 1920 / s.width, bottom: (s.bottom - b.bottom) * 1920 / s.width }; });
+    check('The caption sits bottom-right, clear of the dock', Math.abs(box.right - 140) < 2 && box.bottom >= 30 && box.bottom <= 60, box);
+    await closePage();
+    await page({}, seed(false));
+    check('Signed out, Library is not offered', !(await current.evaluate(() => ShoreQA.state())).shown.wall.startsWith('jf-'));
+  });
+  await run('Ambient art', async () => {
+    const jpg = readFileSync(root + 'app/assets/wallpapers/alpine-thumb.jpg');
+    await page({}, async p => p.route(/commons\.wikimedia\.org/, route => route.fulfill({ status: 200, contentType: 'image/jpeg', headers: { 'access-control-allow-origin': '*' }, body: jpg })));
+    current.__expectedFailures.push('wikimedia.org');
+    await group('background'); await act('choice.bg.ambient');
+    await current.waitForFunction(() => !ShoreQA.state().pending);
+    await act('background.library');
+    check('Art is offered as a library', (await call('actions')).includes('choice.lib.art'));
+    await act('choice.lib.art');
+    await current.waitForFunction(() => !ShoreQA.state().pending && /^art-/.test(ShoreQA.state().shown.wall), null, { timeout: 8000 });
+    const shown = await current.evaluate(() => (window.CleanFrameAmbientArt || []).find(w => w.id === ShoreQA.state().shown.wall));
+    check('An art work is shown', !!shown, (await state()).shown);
+    await scene('home');
+    const look = await current.evaluate(() => ({ fit: getComputedStyle(document.getElementById('photo')).objectFit, bg: getComputedStyle(document.getElementById('bg')).backgroundImage, cap: document.getElementById('ambientCaption').textContent }));
+    check('A work that is not 16:9 is shown whole over its own blur', shown.fit === 'contain' ? look.fit === 'contain' && look.bg.includes('width=48') : look.fit === 'cover', { fit: shown.fit, look });
+    check('The caption names the work, the painter and the museum', look.cap === [shown.caption.title, shown.caption.meta, shown.caption.place].filter(Boolean).join(' · '), look.cap);
+  });
+  await run('Request from the media line', async () => {
+    const posts = [];
+    const json = body => ({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: JSON.stringify(body) });
+    await page({}, async p => {
+      await p.addInitScript(() => { localStorage.setItem('cf.media.v1', JSON.stringify({ jf: {}, seerr: { url: 'http://seerr.test:5055', key: 'k' } })); localStorage.removeItem('cf.media.peek.v1'); });
+      await p.route(/^http:\/\/seerr\.test/, route => {
+        const r = route.request(), u = new URL(r.url());
+        if (r.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
+        if (u.pathname === '/api/v1/request') { posts.push(JSON.parse(r.postData())); return route.fulfill({ ...json({ id: 1 }), status: 201 }); }
+        const disney = u.searchParams.get('watchProviders') === '337';
+        return route.fulfill(json({ '/api/v1/settings/public': { discoverRegion: 'CA' }, '/api/v1/watchproviders/movies': [{ id: 8, name: 'Netflix' }, { id: 337, name: 'Disney Plus' }],
+          '/api/v1/discover/movies': { results: [{ id: disney ? 771 : 693134, mediaType: 'movie', title: disney ? 'Home Alone' : 'Dune: Part Two', releaseDate: '2024-02-27', voteAverage: 8.1, mediaInfo: disney ? { status: 5 } : null }] },
+          '/api/v1/discover/tv': { results: [] } }[u.pathname] || {}));
+      });
+    });
+    await scene('home');
+    await current.waitForFunction(() => /Dune/.test(document.getElementById('mediaLine').textContent) && document.querySelector('#mediaLine.is-on'), null, { timeout: 4000 });
+    await nav('up');
+    check('Up from the app reaches Request first', (await state()).focusAction === 'home.request' && (await call('where')).focusCount === 1, await call('where'));
+    await nav('ok');
+    check('OK asks before requesting', (await state()).view === 'message' && /Dune: Part Two/.test(await current.locator('#stage').innerText()));
+    await nav('ok');
+    check('Cancel is the first choice and requests nothing', posts.length === 0 && (await state()).view === 'home');
+    await nav('ok'); await nav('right'); await nav('ok');
+    await current.waitForFunction(() => /Requested/.test(document.getElementById('mediaLine').textContent));
+    check('Request sends the title to Seerr', posts.length === 1 && posts[0].mediaId === 693134 && posts[0].mediaType === 'movie', posts);
+    await nav('down'); await nav('up');
+    check('A requested title is not offered again', (await state()).focusAction !== 'home.request', await call('where'));
+    await nav('down'); await nav('right');
+    await current.waitForFunction(() => /Home Alone/.test(document.getElementById('mediaLine').textContent));
+    await nav('up');
+    check('A title you already have offers no Request', (await state()).focusAction !== 'home.request', await call('where'));
+  });
+  await run('Dim and clock screensaver', async () => {
+    const dim = () => current.evaluate(() => { const e = document.getElementById('dimLayer'); return e ? Math.round(parseFloat(getComputedStyle(e).opacity) * 100) / 100 : 0; });
+    await page();
+    check('Saved settings from before Dim start with no dimming', (await state()).committed.dim === 'off' && await dim() === 0, (await state()).committed.dim);
+    await group('screen');
+    const actions = await call('actions');
+    check('Dim offers Off, Low, Medium, High and Automatic', ['off', 'low', 'medium', 'high', 'auto'].every(v => actions.includes('choice.dim.' + v)), actions);
+    await act('choice.dim.high'); await scene('home'); await current.waitForTimeout(700);
+    check('High dims Home', await dim() === 0.6, await dim());
+    await scene('settings'); await current.waitForTimeout(700);
+    check('Settings sheets are never dimmed', await dim() === 0, await dim());
+    await current.reload(); await ready(); await scene('home'); await current.waitForTimeout(700);
+    check('Dim survives a restart', await dim() === 0.6);
+    await closePage();
+    for (const [hour, want] of [[23, 0.45], [8, 0]]) {
+      await page({ seed: baseline({ dim: 'auto' }) }, p => p.clock.setFixedTime(new Date(2026, 11, 1, hour, 0)));
+      await current.waitForTimeout(700);
+      check('Automatic at ' + hour + ':00 dims to ' + want, await dim() === want, await dim());
+      await closePage();
+    }
+    await page();
+    await group('screen'); await act('choice.saver.clock'); await scene('home');
+    await act('util.art');
+    await current.waitForFunction(() => document.documentElement.classList.contains('screensaver'));
+    const saver = current.locator('#clockSaver');
+    check('The clock screensaver shows the time', await saver.isVisible() && /^\d{1,2}:\d{2}$/.test((await saver.locator('.cs-time').textContent()).trim()));
+    const at = () => current.evaluate(() => getComputedStyle(document.querySelector('#clockSaver .cs-clock')).transform);
+    const before = await at();
+    await current.evaluate(() => ShoreQA.saverStep()); await current.waitForTimeout(1400);
+    const after = await at(), m = after.match(/matrix\(1, 0, 0, 1, (-?[\d.]+), (-?[\d.]+)\)/);
+    check('Each minute the clock moves within a 160 px box, with a transform', after !== before && !!m && Math.abs(+m[1]) <= 80 && Math.abs(+m[2]) <= 80, { before, after });
+    await current.keyboard.press('ArrowDown');
+    await current.waitForFunction(() => !document.documentElement.classList.contains('screensaver'));
+    check('Any key ends the clock screensaver', !(await saver.isVisible()));
+  });
+  await run('Clock screensaver rests everything behind it', async () => {
+    await page({ seed: baseline({ mode: '5', saver: 'clock' }) });
+    check('Rotation runs on Home', (await state()).rotation.active === true, (await state()).rotation);
+    await current.evaluate(() => { window.__sync = []; const a = window.CleanFrameAerial, s = a.sync; a.sync = function (on) { window.__sync.push(!!on); return s.apply(a, arguments); }; });
+    await act('util.art');
+    await current.waitForFunction(() => document.documentElement.classList.contains('screensaver'));
+    check('Rotation pauses under the clock screensaver', (await state()).rotation.active === false, (await state()).rotation);
+    check('Aerial is never started for the clock', !(await current.evaluate(() => window.__sync.some(Boolean))), await current.evaluate(() => window.__sync));
+    await current.keyboard.press('Digit0');
+    await current.waitForFunction(() => !document.documentElement.classList.contains('screensaver'));
+    check('Any key, even 0, wakes it', true);
+    await closePage();
+    // The Aerial background fetches its own clip while the page opens; the preview can't reach it.
+    await page({ seed: baseline({ bg: 'video', saver: 'clock' }) }, async p => { p.__expectedFailures.push('sylvan.apple.com'); });
+    await current.evaluate(() => { window.__sync = []; const a = window.CleanFrameAerial, s = a.sync; a.sync = function (on) { window.__sync.push(!!on); return s.apply(a, arguments); }; });
+    await act('util.art');
+    await current.waitForFunction(() => document.documentElement.classList.contains('screensaver'));
+    check('An Aerial background stops under the clock screensaver', (await current.evaluate(() => window.__sync.at(-1))) === false, await current.evaluate(() => window.__sync));
+  });
+  await run('Expired sign-in', async () => {
+    await page({}, p => p.addInitScript(() => { localStorage.setItem('cf.media.v1', JSON.stringify({ jf: { url: 'http://jf.test:8096', token: 't', userId: 'u', deviceId: 'd', expired: true }, seerr: {} })); }));
+    await scene('settings');
+    check('Settings says Media is signed out', /Media\s+Signed out/.test(await current.locator('[data-action="settings.group.media"]').innerText()), await current.locator('[data-action="settings.group.media"]').innerText());
+    await act('settings.group.media');
+    check('The Media page offers signing in again', (await call('actions')).includes('media.jfSignIn') && /Sign in again/.test(await current.locator('#stage').innerText()));
+  });
   await run('Settings overview and visible choices', async () => {
     await page(); await scene('settings');
-    const expected = ['settings.group.background', 'settings.group.layout', 'settings.group.typography', 'settings.group.focus', 'settings.editor', 'settings.group.samsung'];
-    check('Overview has all six settings groups', same((await call('actions')).filter(a => expected.includes(a)).sort(), expected.slice().sort()));
+    const expected = ['settings.group.background', 'settings.group.layout', 'settings.group.typography', 'settings.group.focus', 'settings.editor', 'settings.group.screen', 'settings.group.media', 'settings.group.samsung'];
+    check('Overview has all eight settings groups', same((await call('actions')).filter(a => expected.includes(a)).sort(), expected.slice().sort()));
     const specs = {
       background: { bg: ['dark', 'light', 'photo', 'ambient', 'video'] },
       layout: { layout: ['list', 'dock'], apps: ['icons', 'both', 'text'], controls: ['icons', 'both', 'text'] },

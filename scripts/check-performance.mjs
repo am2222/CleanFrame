@@ -81,7 +81,8 @@ try {
   preview = await openPreview();
   page = await preview.browser.newPage({ viewport: { width: 1920, height: 1080 } });
   page.on('pageerror', error => report.errors.push(error.message));
-  page.on('response', response => { if (response.status() >= 400) report.errors.push(response.status() + ' ' + response.url()); });
+  // webapis.js comes from the Tizen build placeholder $WEBAPIS, which 404s in the preview (as in check-browser.mjs).
+  page.on('response', response => { if (response.status() >= 400 && !response.url().includes('$WEBAPIS/webapis/webapis.js')) report.errors.push(response.status() + ' ' + response.url()); });
   page.on('requestfailed', request => { if (!page.__closing && request.failure()?.errorText !== 'net::ERR_ABORTED') report.errors.push(request.failure()?.errorText + ' ' + request.url()); });
   await page.addInitScript(() => {
     const primary = [
