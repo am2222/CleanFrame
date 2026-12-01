@@ -22,7 +22,6 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / 'app' / 'assets' / 'ambient' / 'catalog.js'
@@ -50,6 +49,7 @@ def fit_for(width, height):
 
 def accent(im):
     """Average colour of the photo's chromatic pixels, as #rrggbb at mid lightness."""
+    from PIL import Image   # imported here so the tests run without Pillow
     px = im.convert('RGB').resize((32, 18), Image.BILINEAR).getdata()
     r = g = b = w = 0.0
     for pr, pg, pb in px:
@@ -77,6 +77,7 @@ def fetch(url):
 
 
 def measure(e):
+    from PIL import Image
     url = glass_url(e['src'])
     if not url:
         return e['id'], None, None, None
