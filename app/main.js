@@ -1463,6 +1463,7 @@
     pill.className = 'ml-req' + (pill.textContent ? ' is-on' : '') + (act && focus ? ' is-focus' : '');
     if (act) pill.setAttribute('data-action', 'home.' + act); else pill.removeAttribute('data-action');
     mediaLineEl.classList.toggle('is-focus', !!bare);
+    mediaLineEl.classList.toggle('is-active', !!(focus && lineOn()));
     if (bare) mediaLineEl.setAttribute('data-action', 'home.line'); else mediaLineEl.removeAttribute('data-action');
   }
   function openRequest() {
@@ -1520,7 +1521,7 @@
     mediaLineItem = item; mediaLineIdx = k; mediaLineAt[id] = (k + 1) % n; requestNote = '';
     spans[0].textContent = item.label; spans[1].textContent = item.title; spans[2].textContent = item.meta;
     for (j = 0; n > 1 && j < n; j++) dots += '<i' + (j === k ? ' class="is-on"' : '') + '></i>';
-    spans[3].innerHTML = dots;
+    spans[3].innerHTML = n > 1 ? icon('left', 'ml-arrow') + dots + icon('right', 'ml-arrow') : '';   // the arrows say left/right steps
     mediaLineEl.className = 'media-line is-on';
     if (dir) { void mediaLineEl.offsetWidth; mediaLineEl.className = 'media-line is-on ' + (dir > 0 ? 'slide-next' : 'slide-prev'); }   // restart the slide
     renderRequestPill(top().f.zone === 'req');

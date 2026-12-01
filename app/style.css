@@ -750,6 +750,12 @@ html:not(.has-aerial) #aerialInfo{display:none}
 .media-line .ml-dots i{display:inline-block;vertical-align:top;width:10px;height:10px;margin-right:10px;border-radius:5px;background:#f6f1e7;opacity:.5;box-shadow:0 0 0 1px rgba(0,0,0,.3),0 1px 5px rgba(0,0,0,.6);transition:opacity 160ms linear,width 160ms var(--ease)}
 .media-line .ml-dots i.is-on{width:28px;opacity:1}
 .l-list .media-line .ml-dots i{margin:0 0 0 10px}
+.media-line .ml-dots{height:22px;line-height:22px}
+.media-line .ml-dots i{margin-top:6px}
+.media-line .ml-arrow{display:inline-block;vertical-align:top;width:28px;height:28px;margin:-3px 10px 0 -6px;stroke:#f6f1e7;stroke-width:3.2;fill:none;opacity:.75;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7));transition:opacity 160ms linear}
+.media-line .ml-arrow:last-child{margin:-3px 0 0 -2px}
+.media-line.is-active .ml-arrow{opacity:1}
+.l-list .media-line .ml-arrow{transform:rotate(90deg);margin:0 0 0 8px}
 .media-line.slide-next .ml-label,.media-line.slide-next .ml-title,.media-line.slide-next .ml-meta{animation:ml-in-next 320ms var(--ease) both}
 .media-line.slide-prev .ml-label,.media-line.slide-prev .ml-title,.media-line.slide-prev .ml-meta{animation:ml-in-prev 320ms var(--ease) both}
 @keyframes ml-in-next{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}

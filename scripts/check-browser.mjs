@@ -747,6 +747,7 @@ try {
     const title = () => current.evaluate(() => document.querySelector('#mediaLine.is-on .ml-title')?.textContent || '');
     await current.waitForFunction(() => document.querySelector('#mediaLine.is-on'), null, { timeout: 4000 });
     const app = (await state()).focusAction, first = await title();
+    check('Unfocused, the arrows stay faint', await current.evaluate(() => [...document.querySelectorAll('#mediaLine .ml-dots .ml-arrow')].every(x => +getComputedStyle(x).opacity < 1)));
     check('QA can step the line', await current.evaluate(() => typeof ShoreQA.mediaNext === 'function'));
     await current.evaluate(() => ShoreQA.mediaNext());
     const second = await title();
@@ -770,6 +771,11 @@ try {
     check('Right on the line steps to the next title', await title() !== 'Owned Film');
     await nav('left');
     check('Left steps back', await title() === 'Owned Film');
+    await current.waitForTimeout(300);   // the arrows fade up over 160 ms
+    const arrows = await current.evaluate(() => {
+      const a = [...document.querySelectorAll('#mediaLine .ml-dots .ml-arrow')]; return a.length === 2 && a.every(x => getComputedStyle(x).opacity === '1') || JSON.stringify([a.length, a.map(x => getComputedStyle(x).opacity), document.getElementById('mediaLine').className]);
+    });
+    check('Arrows either side of the dots say left and right step through titles', arrows === true, arrows);
     check('Dots show how many titles there are and which is shown', await current.evaluate(() => { const d = [...document.querySelectorAll('#mediaLine .ml-dots i')]; return d.length === 3 && d.filter(x => x.className === 'is-on').length === 1; }));
     await nav('ok');
     await current.waitForFunction(() => __tv.calls.some(c => c.method === 'launchAppControl'));
