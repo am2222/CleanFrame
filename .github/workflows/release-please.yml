@@ -13,6 +13,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write   # to start pages.yml once the release files are attached
 
 jobs:
   release-please:
@@ -50,3 +51,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "${{ steps.release.outputs.tag_name }}" dist/CleanFrame-public-unsigned.wgt dist/public-export.json dist/catalog.json --clobber
+
+      # The Apps2Samsung manifest lists only releases that already have a .wgt, and
+      # pages.yml's own release trigger never fires for a release made with
+      # GITHUB_TOKEN. Without this, the push-triggered deploy signs the manifest
+      # before the upload above and the new version waits for the daily re-sign.
+      - name: Re-sign the Apps2Samsung manifest with this release
+        if: ${{ steps.release.outputs.release_created }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main -R "${{ github.repository }}"
