@@ -50,7 +50,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
    on its own dark pill and keeps light ink (adaptive dark ink would vanish on the pill). */
 .is-ambient .quiet-utils.quiet-utils{--u-ink:#f6f1e7;--u-rest:.92;--u-peer:.82;--u-under:rgba(14,10,6,.38);--u-shadow:none}
 .is-ambient .quiet-utils .u{padding:0 24px 0 20px;border-radius:32px;background:rgba(8,11,16,.46)}
-.is-ambient .quiet-utils .u.is-focus{background:rgba(8,11,16,.64)}
+/* Focus turns the pill solid light with dark ink, like focus elsewhere; a darker pill alone was invisible. */
+.is-ambient .quiet-utils .u.is-focus,.is-ambient .quiet-utils .u.is-idle.is-focus{background:var(--solid);color:var(--solid-ink);opacity:1;text-shadow:none}
+.is-ambient .quiet-utils .u.is-focus .ut-underlay{stroke:transparent}
 .is-ambient.l-dock .quiet-utils .u+.u{margin-left:14px}
 .is-ambient.l-list .quiet-utils .u+.u{margin-top:14px}
 .is-ambient .quiet-utils .u.is-idle{opacity:.72}

@@ -1222,7 +1222,18 @@
   /* Ambient menu background. The accent and the tiny glass image are computed offline
      (scripts/ambient-glass.py); the TV only draws the tiny image once into a 32x18 canvas
      and lets CSS stretch it, which reads as a heavy blur without a live filter. */
-  var menuGlass = { key: null, token: 0, el: $('sheetGlass') };
+  var menuGlass = { key: null, token: 0, el: null };
+  // Created here, not in index.html: the installed shell's index.html can be older than
+  // the app files served from Pages, so it may not contain this element.
+  function glassCanvas() {
+    var sheetEl = menuGlass.el ? null : $('sheet'), veil, c;
+    if (menuGlass.el || !sheetEl) return menuGlass.el;
+    veil = sheetEl.querySelector('.sheet-veil');
+    c = document.createElement('canvas'); c.className = 'sheet-glass'; c.width = 32; c.height = 18; c.setAttribute('aria-hidden', 'true');
+    sheetEl.insertBefore(c, veil || sheetEl.firstChild);
+    menuGlass.el = c;
+    return c;
+  }
   function accentHsl(hex) {
     var m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || ''), r, g, b, max, min, d, h = 0, l, s;
     if (!m) return null;
@@ -1234,7 +1245,7 @@
   }
   function applyMenuGlass(shown) {
     var a = S.c.bg === 'ambient' && shown && shown.remote ? accentHsl(shown.accent) : null;
-    var mode = a ? S.c.menuBg : 'plain', key = mode + '|' + (shown ? shown.id : ''), el = menuGlass.el, token, im;
+    var mode = a ? S.c.menuBg : 'plain', key = mode + '|' + (shown ? shown.id : ''), el, token, im;
     if (menuGlass.key === key) return mode;
     menuGlass.key = key; token = ++menuGlass.token;
     if (a) {
@@ -1242,6 +1253,7 @@
       stage.style.setProperty('--mb-deep', hsl(10, 1)); stage.style.setProperty('--mb-mid', hsl(19, 1));
       stage.style.setProperty('--mb-glow', hsl(32, .55)); stage.style.setProperty('--mb-veil', hsl(10, .55));
     }
+    el = mode === 'blur' || menuGlass.el ? glassCanvas() : null;
     if (!el) return mode;
     el.className = 'sheet-glass';
     if (mode !== 'blur' || !shown.glass) return mode;
