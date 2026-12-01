@@ -1106,7 +1106,7 @@
     ];
     if (t.group === 'screen') return [{ id: 'dim', title: 'Dim', items: options('dim', DIMS), reason: 'Automatic is Medium from 22:00 to 07:00, on Home only.' },
       { id: 'saver', title: 'Screensaver', horizontal: true, items: options('saver', aerialReady() ? SAVERS : ['clock']) },
-      { id: 'fps', title: 'Frame rate', horizontal: true, items: options('fps', ['off', 'on']), reason: 'A counter in the corner, for checking smoothness. Off again after a restart.' }];
+      { id: 'fps', title: 'Frame rate', horizontal: true, items: options('fps', ['off', 'on']) }];   // not saved: off again after a restart
     if (t.group === 'library') return [{ id: 'lib', title: '', items: options('lib', ['all'].concat(ambientLibs().map(function (l) { return l.id; }))),
       reason: ambientPool(S.c.ambientLib).length + ' photos · hotlinked, so one may be skipped if it is gone.' }];
     if (t.group === 'rotation') return [{ id: 'mode', title: '', items: options('mode', MODES.map(function (m) { return m.id; }), rotatable),
