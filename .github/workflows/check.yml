@@ -29,5 +29,19 @@ jobs:
       - run: npm run check:tools
       - run: npm run check:public
       - run: npx playwright install --with-deps chromium
-      - run: npm run check:browser
+      # One retry: the browser checks fail on any unexpected network error, and CI's
+      # public fonts and runners occasionally drop a request. A real bug fails twice.
+      - name: npm run check:browser
+        run: |
+          npm run check:browser && exit 0
+          echo "::warning::Browser checks failed; retrying once"
+          cp .local/qa/checks.json .local/qa/checks-first-attempt.json
+          npm run check:browser
+      - name: Upload browser check report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-check-report
+          path: .local/qa/
+          retention-days: 14
       - run: npm run export:public
