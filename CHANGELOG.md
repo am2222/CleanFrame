@@ -1,5 +1,42 @@
 # Changelog
 
+## [0.13.0](https://github.com/am2222/CleanFrame/compare/v0.12.1...v0.13.0) (2026-12-01)
+
+
+### Features
+
+* **ambient:** add a public-domain art library ([3dac2ab](https://github.com/am2222/CleanFrame/commit/3dac2abbe059887c604ed0bcd4b1f20b4487ee16))
+* **ambient:** add a public-domain art library ([3a365eb](https://github.com/am2222/CleanFrame/commit/3a365eb2f6ca5411b9147cb5c6a28f4555a911a2))
+* **ambient:** add a public-domain art library ([557054e](https://github.com/am2222/CleanFrame/commit/557054ea2a1bc1f3a1e6b96c2cf5b358632575e3))
+* **ambient:** add your Jellyfin library as an Ambient source ([3dac2ab](https://github.com/am2222/CleanFrame/commit/3dac2abbe059887c604ed0bcd4b1f20b4487ee16))
+* **ambient:** add your Jellyfin library as an Ambient source ([3a365eb](https://github.com/am2222/CleanFrame/commit/3a365eb2f6ca5411b9147cb5c6a28f4555a911a2))
+* **ambient:** add your Jellyfin library as an Ambient source ([557054e](https://github.com/am2222/CleanFrame/commit/557054ea2a1bc1f3a1e6b96c2cf5b358632575e3))
+* **home:** add dim levels and a clock screensaver ([3dac2ab](https://github.com/am2222/CleanFrame/commit/3dac2abbe059887c604ed0bcd4b1f20b4487ee16))
+* **home:** add dim levels and a clock screensaver ([3a365eb](https://github.com/am2222/CleanFrame/commit/3a365eb2f6ca5411b9147cb5c6a28f4555a911a2))
+* **home:** add dim levels and a clock screensaver ([557054e](https://github.com/am2222/CleanFrame/commit/557054ea2a1bc1f3a1e6b96c2cf5b358632575e3))
+* **media:** request a title from the TV through Seerr ([3dac2ab](https://github.com/am2222/CleanFrame/commit/3dac2abbe059887c604ed0bcd4b1f20b4487ee16))
+* **media:** request a title from the TV through Seerr ([3a365eb](https://github.com/am2222/CleanFrame/commit/3a365eb2f6ca5411b9147cb5c6a28f4555a911a2))
+* **media:** request a title from the TV through Seerr ([557054e](https://github.com/am2222/CleanFrame/commit/557054ea2a1bc1f3a1e6b96c2cf5b358632575e3))
+* **media:** show what to watch from Jellyfin and Seerr above the dock ([3dac2ab](https://github.com/am2222/CleanFrame/commit/3dac2abbe059887c604ed0bcd4b1f20b4487ee16))
+* **media:** show what to watch from Jellyfin and Seerr above the dock ([3a365eb](https://github.com/am2222/CleanFrame/commit/3a365eb2f6ca5411b9147cb5c6a28f4555a911a2))
+* **media:** show what to watch from Jellyfin and Seerr above the dock ([557054e](https://github.com/am2222/CleanFrame/commit/557054ea2a1bc1f3a1e6b96c2cf5b358632575e3))
+
+
+### Bug Fixes
+
+* **ambient:** drop your Jellyfin backdrops as soon as you sign out ([48562f4](https://github.com/am2222/CleanFrame/commit/48562f46286b0d617a9a41ae141e944fb8f374a1))
+* **ambient:** drop your Jellyfin backdrops as soon as you sign out ([57a4f75](https://github.com/am2222/CleanFrame/commit/57a4f75264759bb4f6b30e6abb033e5af4cf60a4))
+* **ambient:** drop your Jellyfin backdrops as soon as you sign out ([13892f2](https://github.com/am2222/CleanFrame/commit/13892f234e54c72cdbffb9c5382d6d4bf9828fe5))
+* **ambient:** keep a saved Your library choice while it loads ([48562f4](https://github.com/am2222/CleanFrame/commit/48562f46286b0d617a9a41ae141e944fb8f374a1))
+* **ambient:** keep a saved Your library choice while it loads ([57a4f75](https://github.com/am2222/CleanFrame/commit/57a4f75264759bb4f6b30e6abb033e5af4cf60a4))
+* **ambient:** keep a saved Your library choice while it loads ([13892f2](https://github.com/am2222/CleanFrame/commit/13892f234e54c72cdbffb9c5382d6d4bf9828fe5))
+* **home:** finish the return to Home when a library refresh was waiting ([48562f4](https://github.com/am2222/CleanFrame/commit/48562f46286b0d617a9a41ae141e944fb8f374a1))
+* **home:** finish the return to Home when a library refresh was waiting ([57a4f75](https://github.com/am2222/CleanFrame/commit/57a4f75264759bb4f6b30e6abb033e5af4cf60a4))
+* **home:** finish the return to Home when a library refresh was waiting ([13892f2](https://github.com/am2222/CleanFrame/commit/13892f234e54c72cdbffb9c5382d6d4bf9828fe5))
+* **home:** take the 0 key from the TV only while Settings is open ([48562f4](https://github.com/am2222/CleanFrame/commit/48562f46286b0d617a9a41ae141e944fb8f374a1))
+* **home:** take the 0 key from the TV only while Settings is open ([57a4f75](https://github.com/am2222/CleanFrame/commit/57a4f75264759bb4f6b30e6abb033e5af4cf60a4))
+* **home:** take the 0 key from the TV only while Settings is open ([13892f2](https://github.com/am2222/CleanFrame/commit/13892f234e54c72cdbffb9c5382d6d4bf9828fe5))
+
 ## [0.12.1](https://github.com/am2222/CleanFrame/compare/v0.12.0...v0.12.1) (2026-12-01)
 
 
