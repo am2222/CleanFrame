@@ -22,7 +22,9 @@ const out = root + '.local/qa/';
 mkdirSync(out, { recursive: true });
 const sourceFiles = ['app/main.js', 'app/device.js', 'app/index.html', 'app/style.css', 'app/config.xml', 'app/assets/wallpapers/SOURCES.json', 'app/assets/wallpapers/catalog.js', 'app/assets/adaptive-ink.js', 'app/assets/icons/metrics.js'];
 const hashes = () => Object.fromEntries(sourceFiles.map(f => [f, createHash('sha256').update(readFileSync(root + f)).digest('hex')]));
-const report = { scope: 'Production UI in Chromium; mock public Tizen API only; no TV contacted.', sourceBefore: hashes(), checks: [], failures: [], pageErrors: [], expectedNetworkFailures: [] };
+// Stands in for every outside photo (Ambient hotlinks, Aerial posters): tests never wait on, or fail by, a real site.
+const OUTSIDE_JPG = readFileSync(root + 'app/assets/wallpapers/alpine-thumb.jpg');
+const report = { scope: 'Production UI in Chromium; mock public Tizen API only; no TV contacted.', sourceBefore: hashes(), checks: [], failures: [], pageErrors: [], expectedNetworkFailures: [], outsideReached: [] };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const baseline = (patch = {}) => ({ dock: PRIMARY.slice(), wallpaper: walls[0].id, mode: 'fixed', lastApp: 'netflix', theme: 'shore', ...patch });
 let preview, current, section = '';
@@ -125,12 +127,24 @@ async function page(options = {}, setup) {
   const expected = ['$WEBAPIS/webapis/webapis.js'];
   current.__expectedFailures = expected;
   current.on('pageerror', error => report.pageErrors.push({ section, error: error.message }));
+  // Outside sites must never decide a run: a response served by a fake has no server address.
+  const outside = url => /^https?:/.test(url) && !url.startsWith(preview.baseURL);
+  current.on('response', async response => { if (outside(response.url()) && await response.serverAddr().catch(() => null)) report.outsideReached.push({ section, url: response.url() }); });
   current.on('response', response => { if (response.status() >= 400 && !expected.some(s => response.url().includes(s))) report.pageErrors.push({ section, status: response.status(), url: response.url() }); });
   current.on('requestfailed', request => {
     if (owner.__closing) return;
     const failure = { section, url: request.url(), error: request.failure()?.errorText };
+    if (outside(request.url()) && !/ERR_ABORTED|ERR_BLOCKED_BY_CLIENT/.test(failure.error || '')) report.outsideReached.push(failure);
     if (expected.some(s => request.url().includes(s))) report.expectedNetworkFailures.push(failure);
     else if (failure.error !== 'net::ERR_ABORTED') report.pageErrors.push(failure);
+  });
+  // Every outside site is faked here; a section's own routes are added later, so they take precedence.
+  // Images get a local photo; anything else (Aerial video, unmocked APIs) is refused and counted as expected.
+  await current.route(url => outside(url.href), route => {
+    const r = route.request();
+    if (r.resourceType() === 'image' || /\.(jpe?g|png|webp)(\?|$)|Special:FilePath/i.test(r.url())) return route.fulfill({ status: 200, contentType: 'image/jpeg', headers: { 'access-control-allow-origin': '*' }, body: OUTSIDE_JPG });
+    expected.push(r.url());
+    return route.abort('blockedbyclient');
   });
   await current.addInitScript(installHarness, { mock: true, catalog: CATALOG, minuteMs: 60000, seed: baseline(), ...options });
   if (setup) await setup(current);
@@ -1367,6 +1381,7 @@ try {
   section = 'Run integrity';
   report.sourceAfter = hashes();
   check('No unexpected browser/resource failures', report.pageErrors.length === 0, report.pageErrors);
+  check('No test reached a site outside the preview', report.outsideReached.length === 0, report.outsideReached.slice(0, 10));
   check('Sources stayed stable during run', same(report.sourceBefore, report.sourceAfter));
 } catch (error) { report.failures.push({ section, error: error.stack }); }
 finally {
