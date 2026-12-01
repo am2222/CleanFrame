@@ -31,22 +31,42 @@
   // Ambient photos: a remote pool (Chromecast-era Google-hosted photos) that CleanFrame
   // hotlinks and rotates across. No pre-rendered glass materials, so these render flat
   // with a fixed readability wash and forced light ink instead of per-photo adaptive-ink.
-  var AMBIENT = (window.CleanFrameAmbient || []).slice();
+  var AMBIENT = (window.CleanFrameAmbient || []).concat(window.CleanFrameAmbientArt || []);
   AMBIENT.forEach(function (w) { w.ut = { tr: 'dark', br: 'dark' }; w.tone = 'dark'; w.frostVeil = w.frostVeil || .12; w.remote = true; w.library = w.library || 'scenery'; });
-  var AMBIENT_LIB_NAMES = { scenery: 'Scenery', space: 'Space' };
+  var AMBIENT_LIB_NAMES = { scenery: 'Scenery', space: 'Space', jellyfin: 'Your library', art: 'Art' };
+  // Your Jellyfin library (Settings > Media): backdrops cached by media.js join at startup.
+  // A refresh mid-session only fills an empty library, so the photo on screen never vanishes.
+  function addLibrary(list) {
+    if (AMBIENT.some(function (w) { return w.library === 'jellyfin'; })) return false;
+    list.forEach(function (w) { w.frostVeil = w.frostVeil || .12; AMBIENT.push(w); });
+    return list.length > 0;
+  }
+  var libraryWaiting = false;
+  function refreshLibrary() {
+    if (!window.CleanFrameMedia) return;
+    if (document.hidden) { libraryWaiting = true; return; }   // nothing is fetched while another app is in front
+    libraryWaiting = false;
+    window.CleanFrameMedia.backdrops(function (list) { if (addLibrary(list)) render(); });
+  }
+  if (window.CleanFrameMedia) { addLibrary(window.CleanFrameMedia.backdropsCached()); setTimeout(refreshLibrary, 4000); }
   // Menu background on Ambient: plain dark, the photo's accent colour, or a blurred copy of it.
   var MENU_BGS = ['plain', 'accent', 'blur'];
+  // Dim (a dark layer over Home, never over Settings or other apps) and the screensaver style.
+  var DIMS = ['off', 'low', 'medium', 'high', 'auto'], SAVERS = ['aerial', 'clock'], DIM_OPACITY = { off: 0, low: .25, medium: .45, high: .6 };
   function ambientOn() { return AMBIENT.length > 0; }
   // The libraries actually present, in a stable order, each with a display name.
   function ambientLibs() {
-    var order = ['scenery', 'space'], seen = {}, out = [];
+    var order = ['scenery', 'space', 'art', 'jellyfin'], seen = {}, out = [];
     AMBIENT.forEach(function (w) { seen[w.library] = true; });
     order.forEach(function (id) { if (seen[id]) { out.push({ id: id, name: AMBIENT_LIB_NAMES[id] || id }); delete seen[id]; } });
     Object.keys(seen).forEach(function (id) { out.push({ id: id, name: AMBIENT_LIB_NAMES[id] || id }); });
     return out;
   }
   function libName(id) { return id === 'all' ? 'All' : (AMBIENT_LIB_NAMES[id] || id); }
-  function ambientPool(lib) { return (!lib || lib === 'all') ? AMBIENT : AMBIENT.filter(function (w) { return w.library === lib; }); }
+  function ambientPool(lib) {
+    var only = (!lib || lib === 'all') ? AMBIENT : AMBIENT.filter(function (w) { return w.library === lib; });
+    return only.length ? only : AMBIENT;   // a library that is gone (signed out) falls back to all
+  }
   function isPhotoBg(bg) { bg = bg || S.c.bg; return bg === 'photo' || bg === 'ambient'; }
   function pool() { return S.c.bg === 'ambient' ? ambientPool(S.c.ambientLib) : WALLS; }
   function poolFor(bg, lib) { return bg === 'ambient' ? ambientPool(lib) : WALLS; }
@@ -77,7 +97,7 @@
   var PRIVATE_FONTS = window.CleanFramePrivateFontIDs || [], fontMetrics = {}, unavailableFonts = {}, widthCache = {}, fontRevision = 0, fontsReady = false;
   var LOOK_VALUES = { bg: ['dark', 'light', 'photo', 'ambient', 'video'], layout: ['list', 'dock'], apps: ['icons', 'both', 'text'], font: Object.keys(FONTS).filter(function (id) { return id === 'manrope' || PRIVATE_FONTS.indexOf(id) >= 0; }), controls: ['icons', 'both', 'text'], focus: ['type', 'glass'], material: ['soft', 'frost', 'tint'] };
   var LOOK_NAMES = { bg: 'Background', layout: 'Layout', apps: 'Apps', font: 'Font', controls: 'Home controls', focus: 'Focus', material: 'Material' };
-  var VALUE_NAMES = { dark: 'Dark', light: 'Light', photo: 'Photo', ambient: 'Ambient photos', video: 'Aerial video', plain: 'Plain', accent: 'Colour', blur: 'Blur', list: 'List', dock: 'Dock', type: 'Type', glass: 'Glass', soft: 'Soft', frost: 'Frost', tint: 'Clear tint', icons: 'Icons', both: 'Icons and text', text: 'Text' };
+  var VALUE_NAMES = { dark: 'Dark', light: 'Light', photo: 'Photo', ambient: 'Ambient photos', video: 'Aerial video', plain: 'Plain', accent: 'Colour', blur: 'Blur', off: 'Off', low: 'Low', medium: 'Medium', high: 'High', auto: 'Automatic', aerial: 'Aerial', clock: 'Clock', list: 'List', dock: 'Dock', type: 'Type', glass: 'Glass', soft: 'Soft', frost: 'Frost', tint: 'Clear tint', icons: 'Icons', both: 'Icons and text', text: 'Text' };
   var UTIL = { art: ['Screensaver', 'art'], apps: ['All apps', 'apps'], arrange: ['Arrange', 'arrange'], settings: ['Settings', 'settings'] };
   var APP_VERSION = '0.8.0'; // fallback only; the live value comes from the manifest (package.json)
   var MSG = {
@@ -384,7 +404,8 @@
       home: h, recent: recent, lastApp: h.indexOf(s.lastApp) >= 0 ? s.lastApp : h[0],
       mode: pick(s.mode, MODES.map(function (m) { return m.id; }), 'fixed'),
       ambientLib: pick(s.ambientLib || modern.ambientLib, ['all'].concat(ambientLibs().map(function (l) { return l.id; })), 'all'),
-      menuBg: pick(s.menuBg, MENU_BGS, 'blur')
+      menuBg: pick(s.menuBg, MENU_BGS, 'blur'),
+      dim: pick(s.dim, DIMS, 'off'), saver: pick(s.saver, SAVERS, 'aerial')
     };
     // The Ambient pool is remote and can be empty or refreshed, so keep bg and wall consistent.
     if (c.bg === 'ambient' && !ambientOn()) c.bg = 'photo';
@@ -419,7 +440,7 @@
   }
   function clearSession() { S.undo = []; S.removedAt = {}; S.note = null; S.err = null; }
   function begin() { S.note = null; }
-  function next(home, recent) { var c = lookOf(S.c); c.home = home; c.recent = recent; c.lastApp = S.c.lastApp; c.mode = S.c.mode; c.ambientLib = S.c.ambientLib; c.menuBg = S.c.menuBg; return c; }
+  function next(home, recent) { var c = lookOf(S.c); c.home = home; c.recent = recent; c.lastApp = S.c.lastApp; c.mode = S.c.mode; c.ambientLib = S.c.ambientLib; c.menuBg = S.c.menuBg; c.dim = S.c.dim; c.saver = S.c.saver; return c; }
   function snap() { return { home: S.c.home.slice(), recent: S.c.recent.slice() }; }
   function pushRecent(list, id) { return [id].concat(without(list, id)).slice(0, 5); }
   function write(c, label) {
@@ -573,8 +594,10 @@
   var SCREENSAVER_MS = 5 * 60000;
   var idleTimer = null, screensaver = false;
   function aerialReady() { return window.CleanFrameAerial && window.CleanFrameAerial.available; }
+  // The clock is chosen in Settings, and stands in whenever Aerial is unavailable.
+  function saverMode() { return S.c.saver === 'clock' || !aerialReady() ? 'clock' : 'aerial'; }
   function screensaverEligible() {
-    return !screensaver && !busy && S.c.bg !== 'video' && top().id === 'home' && !document.hidden && aerialReady();
+    return !screensaver && !busy && top().id === 'home' && !document.hidden && (saverMode() === 'clock' || S.c.bg !== 'video');
   }
   function armIdle() {
     clearTimeout(idleTimer); idleTimer = null;
@@ -588,13 +611,36 @@
     if (!screensaverEligible()) return;
     screensaver = true; clearTimeout(idleTimer); idleTimer = null;
     setRootClass('screensaver', true);
+    if (saverMode() === 'clock') { showClockSaver(); return; }
     window.CleanFrameAerial.sync(true, true); // fresh: pick a new clip on each activation
   }
+  /* Clock screensaver: a large clock on black that moves a little every minute, so
+     nothing stays lit in one place (OLED). It moves with transform only. */
+  var clockSaverEl = null, clockSaverTimer = 0;
+  function saverStep() {
+    var c = clockSaverEl && clockSaverEl.firstChild, d = new Date(), x = Math.round(Math.random() * 160 - 80), y = Math.round(Math.random() * 160 - 80);
+    if (!c) return;
+    c.firstChild.textContent = clockText();
+    c.lastChild.textContent = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()] + ' ' + d.getDate();
+    c.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+  }
+  QA.saverStep = saverStep;
+  function showClockSaver() {
+    if (!clockSaverEl) {
+      clockSaverEl = document.createElement('div'); clockSaverEl.id = 'clockSaver'; clockSaverEl.setAttribute('aria-hidden', 'true');
+      clockSaverEl.innerHTML = '<div class="cs-clock"><div class="cs-time"></div><div class="cs-date"></div></div>';
+      document.body.appendChild(clockSaverEl);
+    }
+    clockSaverEl.className = 'is-on'; saverStep();
+    (function tick() { clockSaverTimer = setTimeout(function () { saverStep(); tick(); }, 60000 - Date.now() % 60000 + 50); })();
+  }
+  function hideClockSaver() { clearTimeout(clockSaverTimer); if (clockSaverEl) clockSaverEl.className = ''; }
   function stopScreensaver() {
     if (!screensaver) return;
     screensaver = false;
     setRootClass('screensaver', false);
-    if (S.c.bg !== 'video') window.CleanFrameAerial.sync(false);
+    hideClockSaver();
+    if (S.c.bg !== 'video' && window.CleanFrameAerial) window.CleanFrameAerial.sync(false);
     armIdle();
   }
   function addAppsRoute() { openEditor('home'); }
@@ -605,8 +651,8 @@
     push({ id: 'settings', f: { id: S.settingsFocus } });
   }
   function openAppearance(group) {
-    var axis = { background: 'bg', layout: 'layout', typography: 'font', focus: 'focus' }[group];
-    var action = S.detailFocus[group] || (axis ? 'choice.' + axis + '.' + S.c[axis] : group === 'rotation' ? 'rotation.' + S.c.mode : 'samsung.home');
+    var axis = { background: 'bg', layout: 'layout', typography: 'font', focus: 'focus', library: 'lib', screen: 'dim' }[group];
+    var action = S.detailFocus[group] || (axis ? 'choice.' + axis + '.' + axisValue(axis) : group === 'rotation' ? 'rotation.' + S.c.mode : 'samsung.home');
     push({ id: 'appearance', group: group, f: { action: action } });
   }
   function openMessage(key) { push({ id: 'message', msg: key, f: { b: 0 } }); }
@@ -644,8 +690,15 @@
         S.lastUtil = f.u;
         return;
       }
+      if (f.zone === 'req') {
+        if (k === 'ok') { if (requestable()) openRequest(); return; }
+        if (k === x.out) { f.zone = 'util'; f.u = clamp(S.lastUtil, 0, U.length - 1); return; }
+        f.zone = 'apps';
+        if (k === x.inn || k === 'back') return;
+      }
       f.zone = 'apps';
-      if (k === x.out) { f.zone = 'util'; f.u = clamp(S.lastUtil, 0, U.length - 1); }
+      if (k === x.out && requestable()) f.zone = 'req';
+      else if (k === x.out) { f.zone = 'util'; f.u = clamp(S.lastUtil, 0, U.length - 1); }
       else if (k === 'back') openMessage('leave');
       else if (!h.length) { if (k === 'ok') addAppsRoute(); }
       else if (k === x.prev && i > 0) setSel(h[i - 1]);
@@ -671,8 +724,15 @@
       S.lastUtil = f.u;
       return;
     }
+    if (f.zone === 'req') {
+      if (k === 'ok') { if (requestable()) openRequest(); return; }
+      if (k === 'right') { f.zone = 'util'; f.u = clamp(S.lastUtil, 0, U.length - 1); return; }
+      f.zone = 'apps';
+      if (k === 'left' || k === 'back') return;
+    }
     f.zone = 'apps';
     if (k === 'up' && i > 0) setSel(h[i - 1]);
+    else if (k === 'right' && requestable()) f.zone = 'req';
     else if (k === 'right') { f.zone = 'util'; f.u = clamp(S.lastUtil, 0, U.length - 1); }
     else if (k === 'down' && i < h.length - 1) setSel(h[i + 1]);
     else if (k === 'back') openMessage('leave');
@@ -921,6 +981,8 @@
       { id: 'typography', label: 'Typography', value: FONTS[S.c.font].name },
       { id: 'focus', label: 'Focus', value: VALUE_NAMES[S.c.focus] + (materialApplies() ? ', ' + VALUE_NAMES[S.c.material] : '') },
       { id: 'editor', label: 'Apps on Home', value: n + (n === 1 ? ' app' : ' apps') },
+      { id: 'screen', label: 'Screen', value: (S.c.dim === 'off' ? 'No dimming' : 'Dim ' + VALUE_NAMES[S.c.dim].toLowerCase()) + ' · ' + VALUE_NAMES[saverMode()] + ' screensaver' },
+      { id: 'media', label: 'Media', value: mediaSummary() },
       { id: 'samsung', label: 'Samsung', value: 'Home and TV settings' }];
     // When the self-updating copy has a newer build downloaded, offer an in-place restart.
     if (updatePending()) rows.unshift({ id: 'update', label: 'Restart to update', value: 'New version ready' });
@@ -975,7 +1037,10 @@
     else if (id === 'editor') openEditor('settings');
     else openAppearance(id);
   }
-  var DETAIL_NAMES = { background: 'Background', layout: 'Layout', typography: 'Typography', focus: 'Focus', rotation: 'Rotation', samsung: 'Samsung', inputs: 'Inputs' };
+  // Pages opened from Background return to it; Inputs returns to Samsung.
+  function axisValue(axis) { return axis === 'lib' ? S.c.ambientLib : S.c[axis]; }
+  function detailParent(group) { return group === 'rotation' || group === 'library' ? 'Background' : group === 'inputs' ? 'Samsung' : 'Settings'; }
+  var DETAIL_NAMES = { media: 'Media', library: 'Photos', screen: 'Screen', background: 'Background', layout: 'Layout', typography: 'Typography', focus: 'Focus', rotation: 'Rotation', samsung: 'Samsung', inputs: 'Inputs' };
   function choice(axis, value, disabled) {
     return { action: axis === 'mode' ? 'rotation.' + value : 'choice.' + axis + '.' + value, axis: axis, value: value, disabled: !!disabled,
       label: axis === 'font' ? FONTS[value].name : axis === 'mode' ? MODES.filter(function (m) { return m.id === value; })[0].name : axis === 'lib' ? libName(value) : value === 'both' ? 'Both' : VALUE_NAMES[value] };
@@ -997,8 +1062,7 @@
       var rotationSection = { id: 'rotation', title: 'Rotation', items: [{ action: 'background.rotation', label: mode().name }] };
       if (S.c.bg === 'ambient') {
         var libs = ambientLibs();
-        if (libs.length > 1) sections.push({ id: 'lib', title: 'Library', horizontal: true,
-          items: options('lib', ['all'].concat(libs.map(function (l) { return l.id; }))),
+        if (libs.length > 1) sections.push({ id: 'lib', title: 'Photos', items: [{ action: 'background.library', label: libName(S.c.ambientLib) }],
           reason: ambientPool(S.c.ambientLib).length + ' photos · hotlinked, so one may be skipped if it is gone.' });
         else sections.push({ id: 'wall', title: 'Source', items: [{ action: 'background.ambient', label: AMBIENT.length + ' ambient photos', disabled: true }], reason: 'Hotlinked, so a photo may be skipped if it is gone.' });
         sections.push({ id: 'menuBg', title: 'Menu background', horizontal: true, items: options('menuBg', MENU_BGS) });
@@ -1016,12 +1080,17 @@
       { id: 'apps', title: 'App display', horizontal: true, items: options('apps', ['text', 'icons', 'both']) },
       { id: 'controls', title: 'Home controls', horizontal: true, items: options('controls', ['text', 'icons', 'both']) }
     ];
+    if (t.group === 'media') return mediaSections();
     if (t.group === 'typography') return [{ id: 'font', title: '', items: options('font', LOOK_VALUES.font) }];
     if (t.group === 'focus') return [
       { id: 'focus', title: 'Focus style', horizontal: true, items: options('focus', ['type', 'glass']) },
       { id: 'material', title: 'Material', horizontal: true, items: options('material', ['soft', 'frost', 'tint'], inactive),
         reason: inactive ? flat ? 'Materials are available with a Photo background.' : 'Choose Glass focus or the Dock layout to use materials.' : '' }
     ];
+    if (t.group === 'screen') return [{ id: 'dim', title: 'Dim', items: options('dim', DIMS), reason: 'Automatic is Medium from 22:00 to 07:00, on Home only.' },
+      { id: 'saver', title: 'Screensaver', horizontal: true, items: options('saver', aerialReady() ? SAVERS : ['clock']) }];
+    if (t.group === 'library') return [{ id: 'lib', title: '', items: options('lib', ['all'].concat(ambientLibs().map(function (l) { return l.id; }))),
+      reason: ambientPool(S.c.ambientLib).length + ' photos · hotlinked, so one may be skipped if it is gone.' }];
     if (t.group === 'rotation') return [{ id: 'mode', title: '', items: options('mode', MODES.map(function (m) { return m.id; }), rotatable),
       reason: rotatable ? 'Choose Photo or Ambient photos to rotate the background.' : 'Timed changes pause while Settings or another panel is open.' }];
     return [{ id: 'samsung', title: '', items: [
@@ -1031,7 +1100,7 @@
     ] }];
   }
   function detailRows(t) {
-    var rows = [[{ action: 'settings.back', label: t.group === 'rotation' ? 'Background' : t.group === 'inputs' ? 'Samsung' : 'Settings' }]];
+    var rows = [[{ action: 'settings.back', label: detailParent(t.group) }]];
     detailSections(t).forEach(function (section) {
       var enabled = section.items.filter(function (item) { return !item.disabled; });
       if (section.horizontal && enabled.length) rows.push(enabled);
@@ -1074,6 +1143,13 @@
     var c = next(S.c.home.slice(), S.c.recent.slice()); c.menuBg = value;
     if (!write(c, 'Menu background')) S.lookError = { type: 'save', patch: { menuBg: value }, row: 'menuBg', transient: false };
   }
+  function applyPref(axis, value) {
+    var c, patch = {};
+    if (value === S.c[axis]) return;
+    S.err = null; S.lookError = null;
+    c = next(S.c.home.slice(), S.c.recent.slice()); c[axis] = value; patch[axis] = value;
+    if (!write(c, axis === 'dim' ? 'Dim' : 'Screensaver')) S.lookError = { type: 'save', patch: patch, row: axis, transient: false };
+  }
   function loadInputs(t) {
     t.loading = true; t.inputError = null;
     FrameDevice.sources(function (err, list) {
@@ -1084,7 +1160,7 @@
   function openInputs() {
     openAppearance('inputs'); var t = top(); t.inputs = []; loadInputs(t);
   }
-  function detailBack() { cancelLook(); S.err = null; pop(); FrameDevice.cancelSource(); }
+  function detailBack() { if (top().group === 'media') stopQuickConnect(); cancelLook(); S.err = null; pop(); FrameDevice.cancelSource(); }
   function detailOk(t, item) {
     var patch = {}, error = S.lookError;
     if (item.action === 'settings.back') { detailBack(); return; }
@@ -1094,10 +1170,12 @@
       if (error && error.row === 'mode') applyRotation(error.patch.mode);
       else if (error && error.row === 'lib') applyLibrary(error.patch.lib);
       else if (error && error.row === 'menuBg') applyMenuBg(error.patch.menuBg);
+      else if (error && (error.row === 'dim' || error.row === 'saver')) applyPref(error.row, error.patch[error.row]);
       else if (error) setLook(error.patch, { row: error.row });
     } else if (item.axis === 'mode') applyRotation(item.value);
     else if (item.axis === 'lib') applyLibrary(item.value);
     else if (item.axis === 'menuBg') applyMenuBg(item.value);
+    else if (item.axis === 'dim' || item.axis === 'saver') applyPref(item.axis, item.value);
     else if (item.axis === 'bg') {
       patch.bg = item.value;
       // Keep `wall` on the right pool: an ambient photo for Ambient, a bundled wallpaper for
@@ -1109,6 +1187,8 @@
     else if (item.axis) { patch[item.axis] = item.value; setLook(patch, { row: item.axis }); }
     else if (item.action === 'background.wallpaper') openWallpaper();
     else if (item.action === 'background.rotation') openAppearance('rotation');
+    else if (item.action === 'background.library') openAppearance('library');
+    else if (item.action.indexOf('media.') === 0) mediaOk(item.action);
     else if (item.action === 'samsung.home') perform('Samsung Home', FrameDevice.home);
     else if (item.action === 'samsung.settings') perform('TV settings', FrameDevice.settings);
     else if (item.action === 'samsung.inputs') openInputs();
@@ -1123,10 +1203,10 @@
   V.appearance = {
     norm: function (t) {
       var rows = detailRows(t), exists = false, applied = null;
-      var axis = { background: 'bg', layout: 'layout', typography: 'font', focus: 'focus', rotation: 'mode' }[t.group];
+      var axis = { background: 'bg', layout: 'layout', typography: 'font', focus: 'focus', rotation: 'mode', library: 'lib', screen: 'dim' }[t.group];
       rows.forEach(function (items) { items.forEach(function (item) {
         if (item.action === t.f.action) exists = true;
-        if (item.axis === axis && item.value === S.c[axis]) applied = item;
+        if (item.axis === axis && item.value === axisValue(axis)) applied = item;
       }); });
       if (!exists) detailFocus(t, applied || (rows[1] || rows[0])[0], 0);
       if (t.f.column === undefined) t.f.column = detailLocation(t).column;
@@ -1160,7 +1240,7 @@
       if (k === 'left') t.f.b = Math.max(0, t.f.b - 1);
       else if (k === 'right') t.f.b = Math.min(A.length - 1, t.f.b + 1);
       else if (k === 'back') pop();
-      else if (k === 'ok') { a = A[t.f.b][0]; pop(); if (a === 'samsung') perform('Samsung Home', FrameDevice.home); else if (a === 'restart') applyUpdate(); }
+      else if (k === 'ok') { a = A[t.f.b][0]; pop(); if (a === 'samsung') perform('Samsung Home', FrameDevice.home); else if (a === 'restart') applyUpdate(); else if (a === 'request') sendRequest(t.item); }
     },
     point: function (t, z, i) { if (z === 'act') { t.f.b = i; this.key(t, 'ok'); } }
   };
@@ -1272,15 +1352,22 @@
     var menuBg = applyMenuGlass(shown);
     stage.className = 'stage bg-' + (S.c.bg === 'ambient' ? 'photo is-ambient mb-' + menuBg : S.c.bg) + ' l-' + S.c.layout + ' v-' + S.variant + ' m-' + (materialApplies() ? S.c.material : 'none') + ' f-' + S.c.focus + ' a-' + S.c.apps + ' u-' + S.c.controls + ' g-' + S.geom + ' tone-' + shown.tone + ' tr-' + tr + ' br-' + br + wallClasses(shown) + inkRungClasses(palette, adaptive) + ' at-' + t.id + ' font-' + homeFont() + (homeFont() !== 'manrope' ? ' font-custom' : '') + (S.fontSwitch ? ' is-font-switch' : '') + (adaptive ? ' has-adaptive-ink adaptive-tl-' + palette.tl.pol : '') + (!adaptive && shown.clockInk ? ' has-clock-ink' : '') + (!adaptive && shown.dockClockInk ? ' has-dock-clock-ink' : '') + (registeredMaterial(shown.id) ? ' registered-material' : '') + (sheet ? ' is-sheet' : '') + (S.reflow ? ' is-reflow' : '');
     if (window.CleanFrameAerial) {
-      if (S.c.bg === 'video' || screensaver) { var poster = $('aerialPoster'); if (poster) poster.src = shown.remote ? shown.src : WP + shown.id + '.jpg'; }
-      window.CleanFrameAerial.sync(S.c.bg === 'video' || screensaver);
+      var aerialOn = screensaver ? saverMode() === 'aerial' : S.c.bg === 'video';   // the clock screensaver rests the video
+      if (aerialOn) { var poster = $('aerialPoster'); if (poster) poster.src = shown.remote ? shown.src : WP + shown.id + '.jpg'; }
+      window.CleanFrameAerial.sync(aerialOn);
     }
     if (!adaptive && shown.clockInk) stage.style.setProperty('--clock-ink', shown.clockInk);
     else stage.style.removeProperty('--clock-ink');
     if (!adaptive && shown.dockClockInk) stage.style.setProperty('--dock-clock-ink', shown.dockClockInk);
     else stage.style.removeProperty('--dock-clock-ink');
     applyHomeFont();
-    if (!sheet) renderHome(t);
+    if (!sheet) renderHome(t); else hideMediaLine();
+    renderAmbientCaption(shown, sheet);
+    applyDim(sheet);
+    // A painting that is not 16:9 is shown whole, over its own 48 px copy stretched full-screen (a free blur).
+    var whole = S.c.bg === 'ambient' && shown && shown.fit === 'contain' && shown.glass;
+    stage.className += whole ? ' fit-contain' : '';
+    bgEl.style.backgroundImage = whole ? 'url("' + shown.glass + '")' : '';
     renderSheet(t, sheet);
     renderAppearance(t);
     renderFocusStatus(t);
@@ -1310,6 +1397,89 @@
     if (S.c.layout === 'list') renderList(hs);
     else { photoMode = null; renderDock(hs); }
     renderAppFocusName(hs);
+    renderMediaLine(t, hs);
+  }
+
+  /* Request (Seerr): a title you don't have offers a pill under the line; Up (Dock)
+     or Right (List) from the app reaches it, OK asks first. */
+  function requestable() {
+    var o = mediaLineItem && mediaLineItem.open;
+    return !!(mediaLineEl && /is-on/.test(mediaLineEl.className) && o && o.tmdbId && !o.available && !o.requested);
+  }
+  function renderRequestPill(focus) {
+    var pill = mediaLineEl.children[3], o = mediaLineItem && mediaLineItem.open, on = requestable();
+    pill.textContent = requestNote || (on ? 'Request' : o && o.requested ? 'Requested' : '');
+    pill.className = 'ml-req' + (pill.textContent ? ' is-on' : '') + (on && focus ? ' is-focus' : '');
+    if (on) pill.setAttribute('data-action', 'home.request'); else pill.removeAttribute('data-action');
+  }
+  function openRequest() {
+    var item = mediaLineItem;
+    push({ id: 'message', item: item, f: { b: 0 }, content: { title: 'Request this title?', line: item.title + (item.meta ? ' · ' + item.meta : ''),
+      note: 'Seerr adds it to your library once it’s available.', actions: [['cancel', 'Cancel'], ['request', 'Request']] } });
+  }
+  function sendRequest(item) {
+    var M = mediaApi();
+    if (!M || !item) return;
+    requestNote = 'Requesting…'; render();
+    M.request(item, function (err) {
+      requestNote = err ? 'Couldn’t request' : '';
+      // The line may have repainted from the cache while the sheet was open: mark the copy it shows.
+      if (!err && mediaLineItem && mediaLineItem.open && mediaLineItem.open.tmdbId === item.open.tmdbId) mediaLineItem.open.requested = true;
+      if (top().id === 'home') { top().f.zone = 'apps'; render(); }
+    });
+  }
+
+  /* Dim: one black layer over the scene, faded; off under Settings sheets and the screensaver. */
+  var dimEl = null;
+  function dimLevel() {
+    var h = new Date().getHours();
+    return S.c.dim === 'auto' ? (h >= 22 || h < 7 ? DIM_OPACITY.medium : 0) : DIM_OPACITY[S.c.dim] || 0;
+  }
+  function applyDim(sheet) {
+    if (!dimEl) { dimEl = document.createElement('div'); dimEl.id = 'dimLayer'; dimEl.className = 'dim-layer'; dimEl.setAttribute('aria-hidden', 'true'); $('scene').appendChild(dimEl); }
+    dimEl.style.opacity = String(sheet || screensaver ? 0 : dimLevel());
+  }
+
+  /* A Library backdrop names its film or show, in one quiet line bottom-right. */
+  var ambientCaptionEl = null, bgEl = document.getElementById('bg');
+  function renderAmbientCaption(shown, sheet) {
+    var on = S.c.bg === 'ambient' && shown && shown.caption && !sheet;
+    if (!ambientCaptionEl) { ambientCaptionEl = document.createElement('div'); ambientCaptionEl.id = 'ambientCaption'; ambientCaptionEl.className = 'ambient-caption'; caption.parentNode.appendChild(ambientCaptionEl); }
+    if (on) ambientCaptionEl.textContent = [shown.caption.title, shown.caption.meta, shown.caption.place].filter(Boolean).join(' · ');
+    ambientCaptionEl.className = 'ambient-caption' + (on ? ' is-on' : '');
+  }
+
+  /* What to watch, above the focused app (Dock) or under the clock (List).
+     Cached titles paint at once; otherwise media.js is asked once focus has
+     rested 300 ms, so sweeping along the dock asks nothing. */
+  var mediaLineEl = null, mediaLineFor = null, mediaLineTimer = 0, mediaLineItem = null, requestNote = '';
+  function hideMediaLine() {
+    clearTimeout(mediaLineTimer); mediaLineFor = null; mediaLineItem = null; requestNote = '';
+    if (mediaLineEl) mediaLineEl.className = 'media-line';
+  }
+  function renderMediaLine(t, hs) {
+    var M = mediaApi(), it = hs.items[hs.i], a = it && it.kind === 'app' ? app(it.id) : null, id, hit;
+    if (!mediaLineEl) {
+      mediaLineEl = document.createElement('div'); mediaLineEl.id = 'mediaLine'; mediaLineEl.className = 'media-line';
+      mediaLineEl.innerHTML = '<span class="ml-label"></span><span class="ml-title"></span><span class="ml-meta"></span><span class="ml-req" data-z="req" data-i="0"></span>';
+      caption.parentNode.appendChild(mediaLineEl);
+    }
+    if (!M || t.id !== 'home' || hs.mode !== 'browse' || (hs.zone !== 'apps' && hs.zone !== 'req') || !a || screensaver) { hideMediaLine(); return; }
+    mediaLineEl.style.bottom = S.c.layout === 'dock' ? (1080 - dockGeom(hs.items.length).y + 28) + 'px' : '';
+    renderRequestPill(hs.zone === 'req');
+    if (mediaLineFor === a.id) return;
+    hideMediaLine(); mediaLineFor = id = a.id;
+    function paint(item) {
+      var spans = mediaLineEl.children;
+      if (mediaLineFor !== id || !item) return;
+      mediaLineItem = item;
+      spans[0].textContent = item.label; spans[1].textContent = item.title; spans[2].textContent = item.meta;
+      mediaLineEl.className = 'media-line is-on';
+      renderRequestPill(false);
+    }
+    hit = M.cached(id);
+    if (hit) { paint(hit); return; }
+    mediaLineTimer = setTimeout(function () { if (mediaLineFor === id && !document.hidden) M.peek(id, a.name, paint); }, 300);
   }
 
   function clockText() {
@@ -1462,7 +1632,7 @@
     var items = hs.items, n = items.length, empty = hs.mode !== 'arrange' && !n, g = dockGeom(empty ? -1 : n);
     var anchor = clamp(hs.i, 0, Math.max(0, n - 1)), off = empty ? 0 : dockOffset(n, anchor, g);
     var full = false, ns = n;
-    var tileFocus = hs.zone === 'apps' || hs.zone === 'tiles', tileSel = hs.zone === 'util' || hs.zone === 'act' || hs.zone === 'ctl' || hs.zone === 'preview';
+    var tileFocus = hs.zone === 'apps' || hs.zone === 'tiles', tileSel = hs.zone === 'util' || hs.zone === 'act' || hs.zone === 'ctl' || hs.zone === 'preview' || hs.zone === 'req';
     var focusItem = items[anchor], s, ax, label, width;
 
     dock.className = 'dock' + (empty ? ' is-empty' : '');
@@ -1564,7 +1734,7 @@
   function renderList(hs) {
     var items = hs.items, n = items.length, compact = hs.mode === 'arrange', pitch = compact ? PH_COMPACT_PITCH : PH_PITCH;
     var anchor = clamp(hs.i, 0, Math.max(0, n - 1)), first, off, width, slot, y, s, label, aw, plateState;
-    var rowFocus = hs.zone === 'apps' || hs.zone === 'tiles', remembered = hs.zone === 'util' || hs.zone === 'act' || hs.zone === 'ctl' || hs.zone === 'preview';
+    var rowFocus = hs.zone === 'apps' || hs.zone === 'tiles', remembered = hs.zone === 'util' || hs.zone === 'act' || hs.zone === 'ctl' || hs.zone === 'preview' || hs.zone === 'req';
     photoModeTransition(compact);
     if (compact) {
       first = clamp(scroll.photoArrange, anchor - 7, anchor - 1);
@@ -1652,7 +1822,7 @@
         + ' data-z="detail" data-i="0" data-id="' + item.action + '" data-action="' + item.action + '">' + inner
         + (item.axis ? '<span class="setting-tick" aria-hidden="true">' + (applied ? icon('check') : '') + '</span>' : '') + '</button>';
     }
-    setHTML(appearanceBack, command({ action: 'settings.back', label: t.group === 'rotation' ? 'Background' : t.group === 'inputs' ? 'Samsung' : 'Settings' }, icon('left') + '<span>' + (t.group === 'rotation' ? 'Background' : t.group === 'inputs' ? 'Samsung' : 'Settings') + '</span>', 'setting-back'));
+    setHTML(appearanceBack, command({ action: 'settings.back', label: detailParent(t.group) }, icon('left') + '<span>' + detailParent(t.group) + '</span>', 'setting-back'));
     var sections = detailSections(t);
     setHTML(appearanceRows, sections.map(function (section) {
       return '<section class="setting-section' + (section.horizontal ? ' is-horizontal' : '') + ' section-' + section.id + '">'
@@ -1679,7 +1849,7 @@
     }
     else if (reasons.length) status = '<p class="setting-reason">' + esc(reasons.join(' ')) + '</p>';
     setHTML(appearanceStatus, status);
-    hint = selected.disabled ? '' : selected.action === 'settings.back' ? 'Return to ' + (t.group === 'rotation' ? 'Background' : t.group === 'inputs' ? 'Samsung' : 'Settings') : selected.action === 'settings.retry' ? 'Retry this change' : selected.axis ? 'Apply selected setting' : selected.action === 'background.wallpaper' ? 'Choose a wallpaper' : selected.action === 'background.rotation' ? 'Choose a rotation interval' : 'Open on the TV';
+    hint = selected.disabled ? '' : selected.action === 'settings.back' ? 'Return to ' + detailParent(t.group) : selected.action === 'settings.retry' ? 'Retry this change' : selected.axis ? 'Apply selected setting' : selected.action === 'background.wallpaper' ? 'Choose a wallpaper' : selected.action === 'background.rotation' ? 'Choose a rotation interval' : selected.action === 'background.library' ? 'Choose which photos' : MEDIA_HINTS[selected.action] || 'Open on the TV';
     setHTML(appearanceDesc, hint ? '<span class="remote-key">OK</span><span>' + esc(hint) + '</span>' : '');
     // Credit the photographer under the preview (ambient photos carry `author`, bundled ones `credit`).
     var previewWall = t.group === 'background' && isPhotoBg() ? wall(S.shown ? S.shown.wall : S.c.wall) : null;
@@ -1870,8 +2040,10 @@
       el.otherAfter.className = 'row-cue editor-after' + (afterRows ? ' is-on' : '');
     },
     settings: function (t, el) {
-      var html = '';
-      settingsRows().forEach(function (r) {
+      var html = '', rows = settingsRows();
+      // Seven or more groups (Media, plus Restart to update) use tighter rows so the last stays above the OK hint.
+      el.list.className = 'settings-overview' + (rows.length >= 7 ? ' is-many' : '') + (rows.length >= 8 ? ' is-more' : '');
+      rows.forEach(function (r) {
         html += '<button type="button" tabindex="-1" class="settings-group' + (r.id === t.f.id ? ' is-focus' : '') + '" data-z="row" data-i="0" data-id="' + r.id + '" data-action="settings.' + (r.id === 'editor' ? 'editor' : 'group.' + r.id) + '"><span class="settings-group-copy"><span class="settings-group-name">' + esc(r.label) + '</span><span class="settings-group-value">' + esc(r.value) + '</span></span>' + icon('right') + '</button>';
       });
       html += '<div class="settings-version">' + esc(versionLabel()) + '</div>';
@@ -2031,7 +2203,7 @@
 
   /* ---------- Lifecycle and remote input ---------- */
   var clockTimer = 0, rotationTimer = 0, activeSince = 0, activeMs = 0, rotationKey = '';
-  function rotationActive() { return !document.hidden && top().id === 'home' && isPhotoBg() && !S.pending && mode().min > 0; }
+  function rotationActive() { return !screensaver && !document.hidden && top().id === 'home' && isPhotoBg() && !S.pending && mode().min > 0; }
   function pauseRotation() {
     if (activeSince) { activeMs += Date.now() - activeSince; activeSince = 0; }
     clearTimeout(rotationTimer); rotationTimer = 0;
@@ -2052,6 +2224,7 @@
     clearTimeout(clockTimer);
     if (document.hidden) return;
     if (top().id === 'home' || isSettingsDetail(top())) renderCaption(top(), homeState(top()));
+    applyDim(!!V[top().id].sheet);
     clockTimer = setTimeout(updateClock, 60000 - (Date.now() % 60000) + 30);
   }
   function focusStage() { try { stage.focus({ preventScroll: true }); } catch (e) { stage.focus(); } }
@@ -2122,9 +2295,120 @@
     pointAt(el);
   });
   var heldKeys = {};
+  /* ---------- Media: Jellyfin and Seerr (app/media.js) ----------
+     The page only holds what to show; media.js does the talking. An installed
+     shell whose bundled file list predates media.js has no CleanFrameMedia. */
+  var mediaUi = { code: '', jfMsg: '', seerrMsg: '' }, UNREACHABLE = 'Couldn’t reach that server. Check the address.';
+  var MEDIA_HINTS = { 'media.jfServer': 'Change the address', 'media.seerrServer': 'Change the address', 'media.jfSignIn': 'Show a sign-in code', 'media.seerrKey': 'Enter the API key', 'media.jfSignOut': 'Sign out', 'media.seerrSignOut': 'Sign out' };
+  function mediaApi() { return window.CleanFrameMedia || null; }
+  function stopQuickConnect() { var M = mediaApi(); if (M) M.cancel(); mediaUi.code = ''; }
+  function mediaSummary() {
+    var M = mediaApi(), st = M ? M.state() : null, jf = st && st.jellyfin === 'signed-in', se = st && st.seerr === 'signed-in';
+    if (st && (st.jfExpired || st.seerrExpired)) return 'Signed out';
+    return jf && se ? 'Jellyfin and Seerr' : jf ? 'Jellyfin' : se ? 'Seerr' : 'Off';
+  }
+  function mediaSections() {
+    var M = mediaApi(), st, jfItems, seItems;
+    if (!M) return [{ id: 'media', title: '', items: [{ action: 'media.none', label: 'Needs a newer CleanFrame', disabled: true }] }];
+    st = M.state();
+    jfItems = [{ action: 'media.jfServer', label: 'Server', description: M.server('jellyfin') || 'Not set' }];
+    if (st.jellyfin === 'signed-in') jfItems.push({ action: 'media.jfSignOut', label: 'Signed in as ' + st.jfUser, description: 'OK signs out' });
+    else if (st.jellyfin === 'signed-out') jfItems.push({ action: 'media.jfSignIn', label: mediaUi.code ? 'Code ' + mediaUi.code : st.jfExpired ? 'Sign in again' : 'Sign in with Quick Connect',
+      description: mediaUi.code ? 'In Jellyfin, open your profile, then Quick Connect, and enter this code' : 'Approve a code from Jellyfin on your phone' });
+    seItems = [{ action: 'media.seerrServer', label: 'Server', description: M.server('seerr') || 'Not set' }];
+    if (st.seerr !== 'off') seItems.push({ action: st.seerr === 'signed-in' ? 'media.seerrSignOut' : 'media.seerrKey', label: st.seerr === 'signed-in' ? 'Signed in' : st.seerrExpired ? 'API key no longer works' : 'API key',
+      description: st.seerr === 'signed-in' ? 'OK signs out' : 'From Seerr: Settings, General, API key' });
+    return [{ id: 'jellyfin', title: 'Jellyfin', items: jfItems, reason: mediaUi.jfMsg }, { id: 'seerr', title: 'Seerr', items: seItems, reason: mediaUi.seerrMsg }];
+  }
+  function mediaOk(action) {
+    var M = mediaApi();
+    function redraw() { if (top().id === 'appearance') render(); }
+    if (!M) return;
+    if (action === 'media.jfServer' || action === 'media.seerrServer') {
+      var kind = action === 'media.jfServer' ? 'jellyfin' : 'seerr', msg = kind === 'jellyfin' ? 'jfMsg' : 'seerrMsg';
+      askText(kind === 'jellyfin' ? 'Jellyfin server address' : 'Seerr server address', M.server(kind) || 'http://', function (value) {
+        if (value === null) return;
+        mediaUi[msg] = 'Checking…'; redraw();
+        M.setServer(kind, value, function (err) { mediaUi[msg] = err ? UNREACHABLE : ''; mediaUi.code = ''; redraw(); });
+      });
+    } else if (action === 'media.jfSignIn') {
+      mediaUi.jfMsg = ''; mediaUi.code = '';
+      M.quickConnect(function (code) { mediaUi.code = code; redraw(); }, function (err) {
+        mediaUi.code = ''; mediaUi.jfMsg = err ? 'Sign-in didn’t finish. Try again.' : ''; redraw();
+        if (!err) refreshLibrary();
+      });
+    } else if (action === 'media.seerrKey') {
+      askText('Seerr API key', '', function (value) {
+        if (value === null) return;
+        mediaUi.seerrMsg = 'Checking…'; redraw();
+        M.setSeerrKey(value, function (err) { mediaUi.seerrMsg = err ? 'That key wasn’t accepted.' : ''; redraw(); });
+      });
+    } else if (action === 'media.jfSignOut') M.signOut('jellyfin');
+    else if (action === 'media.seerrSignOut') M.signOut('seerr');
+  }
+
+  /* One line of text from the TV keyboard. Enter (or the keyboard's Done) saves,
+     Back cancels; other keys stay with the field. */
+  var textEntry = null, textEntryEl = null;
+  function askText(title, value, done) {
+    if (!textEntryEl) {
+      textEntryEl = document.createElement('div'); textEntryEl.id = 'textEntry';
+      textEntryEl.innerHTML = '<div class="te-box"><div class="te-title"></div><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="te-hint">Enter saves · Back cancels</div></div>';
+      document.body.appendChild(textEntryEl);
+    }
+    textEntry = { done: done, input: textEntryEl.querySelector('input') };
+    textEntryEl.querySelector('.te-title').textContent = title;
+    textEntry.input.value = value || '';
+    textEntryEl.className = 'is-on';
+    textEntry.input.focus();
+  }
+  function closeText(value) {
+    var entry = textEntry;
+    if (!entry) return;
+    textEntry = null; textEntryEl.className = ''; entry.input.blur(); focusStage();
+    entry.done(value);
+    render();
+  }
+
+  /* Frame-rate overlay for measuring on the TV: 0 pressed five times on Settings
+     toggles it. It only reads requestAnimationFrame timestamps. */
+  var fps = { el: null, on: false, n: 0, t0: 0, hist: [], zeros: [] };
+  function fpsFrame(t) {
+    if (!fps.on) return;
+    if (!fps.t0) fps.t0 = t;
+    fps.n++;
+    if (t - fps.t0 >= 1000) {
+      fps.hist.push(Math.round(fps.n * 1000 / (t - fps.t0)));
+      if (fps.hist.length > 10) fps.hist.shift();
+      fps.el.textContent = fps.hist[fps.hist.length - 1] + ' fps · lowest ' + Math.min.apply(null, fps.hist) + ' (10 s)';
+      fps.n = 0; fps.t0 = t;
+    }
+    window.requestAnimationFrame(fpsFrame);
+  }
+  QA.fps = function (on) {
+    if (!fps.el) { fps.el = document.createElement('div'); fps.el.id = 'fpsOverlay'; fps.el.setAttribute('aria-hidden', 'true'); document.body.appendChild(fps.el); }
+    fps.on = !!on; fps.n = 0; fps.t0 = 0; fps.hist = [];
+    fps.el.textContent = ''; fps.el.className = on ? 'is-on' : '';
+    if (on) window.requestAnimationFrame(fpsFrame);
+  };
+  function fpsKey() {
+    var now = Date.now();
+    fps.zeros = fps.zeros.filter(function (at) { return now - at < 3000; });
+    fps.zeros.push(now);
+    if (fps.zeros.length >= 5) { fps.zeros = []; QA.fps(!fps.on); }
+  }
+  try { window.tizen.tvinputdevice.registerKey('0'); } catch (e) { /* browser preview */ }
+
   document.addEventListener('keydown', function (ev) {
     var code = ev.keyCode, k = KEYS[code];
+    if (textEntry) {
+      if (code === 13 || code === 65376) { ev.preventDefault(); closeText(textEntry.input.value); }
+      else if (code === 27 || code === 10009 || code === 65385) { ev.preventDefault(); closeText(null); }
+      return;
+    }
     if (code === 9) { ev.preventDefault(); return; }
+    if (code === 48 && !screensaver) { if (top().id === 'settings') fpsKey(); return; }
+    if (code === 48) { stopScreensaver(); render(); return; }
     if (!k || ev.metaKey || ev.ctrlKey || ev.altKey) return;
     ev.preventDefault();
     if (screensaver) { heldKeys[code] = true; stopScreensaver(); render(); return; }
@@ -2136,7 +2420,8 @@
   window.addEventListener('focus', function () { FrameDevice.cancelSource(); release(); refreshInputsOnReturn(); focusStage(); after(); updateClock(); });
   document.addEventListener('visibilitychange', function () {
     heldKeys = {};
-    if (document.hidden) { FrameDevice.cancelSource(); pauseRotation(); clearTimeout(clockTimer); stopScreensaver(); }
+    if (document.hidden) { FrameDevice.cancelSource(); pauseRotation(); clearTimeout(clockTimer); stopScreensaver(); stopQuickConnect(); }
+    else if (libraryWaiting) refreshLibrary();
     else {
       release();
       armIdle();

@@ -8,8 +8,8 @@ Ambient photos are hotlinked and ship no pre-rendered glass, so each entry gets:
           live CSS blur on the TV.
 - accent: one colour taken from the photo, for the "Accent colour" menu background.
 
-Pixel analysis happens here, offline, never on the TV. Run after fetch-ambient.py
-(which calls this automatically). Needs network and Pillow; not run in CI.
+Pixel analysis happens here, offline, never on the TV. Run after fetch-ambient.py or fetch-art.py
+(which call this automatically); pass a catalogue path for art.js. Needs network and Pillow; not run in CI.
 """
 import colorsys
 import concurrent.futures as cf
@@ -17,6 +17,8 @@ import io
 import json
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -25,6 +27,8 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / 'app' / 'assets' / 'ambient' / 'catalog.js'
 UA = {'User-Agent': 'Mozilla/5.0'}
+# Wikimedia asks scripts to name themselves, and rate-limits anonymous ones.
+COMMONS_UA = {'User-Agent': 'CleanFrame/1.0 (https://github.com/am2222/CleanFrame; offline Ambient catalogue build)'}
 GOOGLE_SIZE = re.compile(r'/s\d+-w\d+-h\d+-c/')
 
 
@@ -34,7 +38,14 @@ def glass_url(src):
         return GOOGLE_SIZE.sub('/s48-w48-h27-c/', src)
     if 'images-assets.nasa.gov' in src and '~large.' in src:
         return src.replace('~large.', '~thumb.')
+    if 'commons.wikimedia.org/wiki/Special:FilePath/' in src:
+        return re.sub(r'\?width=\d+$', '', src) + '?width=48'
     return None
+
+
+def fit_for(width, height):
+    """'cover' when the picture is close to the screen's 16:9, else 'contain' (shown whole)."""
+    return 'cover' if height and 1.6 <= width / height <= 1.9 else 'contain'
 
 
 def accent(im):
@@ -54,31 +65,47 @@ def accent(im):
     return '#%02x%02x%02x' % tuple(round(c * 255) for c in colorsys.hls_to_rgb(h, .45, s))
 
 
+def fetch(url):
+    commons = 'wikimedia.org' in url
+    for attempt in range(5):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(url, headers=COMMONS_UA if commons else UA), timeout=25).read()
+        except urllib.error.HTTPError as err:
+            if err.code != 429 or attempt == 4:
+                raise
+            time.sleep(4 * (attempt + 1))
+
+
 def measure(e):
     url = glass_url(e['src'])
     if not url:
-        return e['id'], None, None
+        return e['id'], None, None, None
     try:
-        data = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=25).read()
-        return e['id'], url, accent(Image.open(io.BytesIO(data)))
+        data = fetch(url)
+        im = Image.open(io.BytesIO(data))
+        return e['id'], url, accent(im), fit_for(*im.size)
     except Exception as err:  # a dead photo keeps no glass; the TV falls back to Plain
         print('skip %s: %s' % (e['id'], err), file=sys.stderr)
-        return e['id'], None, None
+        return e['id'], None, None, None
 
 
 def main():
-    text = CATALOG.read_text()
+    catalog = Path(sys.argv[1]) if len(sys.argv) > 1 else CATALOG
+    text = catalog.read_text()
     head, body = text[:text.index('[')], text[text.index('['):text.rindex(']') + 1]
     pool = json.loads(body)
-    with cf.ThreadPoolExecutor(max_workers=12) as ex:
-        found = {i: (u, a) for i, u, a in ex.map(measure, pool)}
+    commons = any('wikimedia.org' in e['src'] for e in pool)
+    with cf.ThreadPoolExecutor(max_workers=3 if commons else 12) as ex:
+        found = {i: (u, a, f) for i, u, a, f in ex.map(measure, pool)}
     n = 0
     for e in pool:
-        u, a = found.get(e['id'], (None, None))
+        u, a, f = found.get(e['id'], (None, None, None))
         e.pop('glass', None); e.pop('accent', None)
         if u:
             e['glass'] = u; e['accent'] = a; n += 1
-    CATALOG.write_text(head + json.dumps(pool, indent=2) + ';\n')
+            if e.get('library') == 'art':
+                e['fit'] = f   # paintings are rarely 16:9; the rest stay as they were
+    catalog.write_text(head + json.dumps(pool, indent=2) + ';\n')
     print('Menu glass for %d / %d ambient photos' % (n, len(pool)))
 
 

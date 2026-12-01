@@ -392,5 +392,42 @@ with zipfile.ZipFile(target, 'a') as archive:
         self.assertTrue(secret_content(b'<pro' + b'files><profile' + b'item pass' + b'word="synthetic"/></profiles>'))
 
 
+def load_script(name):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(name.replace('-', '_')[:-3], Path(__file__).with_name(name))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class ArtTests(unittest.TestCase):
+    """The offline Ambient art catalogue (scripts/fetch-art.py, scripts/ambient-glass.py). No network."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.art = load_script('fetch-art.py')
+        cls.glass = load_script('ambient-glass.py')
+
+    def test_titles_lose_inventory_numbers_and_start_with_a_capital(self):
+        self.assertEqual(self.art.clean_title('Ife head-73.1996.1.4'), 'Ife head')
+        self.assertEqual(self.art.clean_title('the Night Watch'), 'The Night Watch')
+
+    def test_commons_addresses_are_https_and_resized(self):
+        path = 'http://commons.wikimedia.org/wiki/Special:FilePath/Mona%20Lisa.jpg'
+        self.assertEqual(self.art.commons_url(path, 1920), 'https://commons.wikimedia.org/wiki/Special:FilePath/Mona%20Lisa.jpg?width=1920')
+        self.assertIsNone(self.art.commons_url('http://commons.wikimedia.org/wiki/Special:FilePath/Crest.svg', 1920))
+        self.assertIsNone(self.art.commons_url('http://commons.wikimedia.org/wiki/Special:FilePath/Floor%20plan%20of%20the%20chapel.jpg', 1920))
+
+    def test_near_16_by_9_fills_the_screen_and_the_rest_is_shown_whole(self):
+        self.assertEqual(self.glass.fit_for(1920, 1080), 'cover')
+        self.assertEqual(self.glass.fit_for(1600, 1000), 'cover')
+        self.assertEqual(self.glass.fit_for(1000, 1300), 'contain')
+        self.assertEqual(self.glass.fit_for(3000, 1000), 'contain')
+
+    def test_commons_glass_is_the_same_file_48_wide(self):
+        src = 'https://commons.wikimedia.org/wiki/Special:FilePath/Mona%20Lisa.jpg?width=1920'
+        self.assertEqual(self.glass.glass_url(src), 'https://commons.wikimedia.org/wiki/Special:FilePath/Mona%20Lisa.jpg?width=48')
+
+
 if __name__ == '__main__':
     unittest.main()

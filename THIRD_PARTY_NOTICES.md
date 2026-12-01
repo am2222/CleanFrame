@@ -28,6 +28,10 @@ The fifteen photo pages were individually checked on 20 October 2026. Each displ
 
 Photographers retain their rights. Wallpapers, thumbnails, panel backgrounds and material fields derive from the credited photographs and retain their terms. The Unsplash licence permits copying, modification and distribution subject to its restrictions, including on selling unmodified images and building a competing image service.
 
+## Ambient Art
+
+The Art library (`app/assets/ambient/art.js`) lists paintings made in 1850 or earlier, found through [Wikidata](https://www.wikidata.org) (CC0) and shown from [Wikimedia Commons](https://commons.wikimedia.org), where they are public domain. CleanFrame links to Commons at display time and does not copy the images. The idea of a keyless public-domain gallery, and its museum list, follow [lvndry/tv-dashboard](https://github.com/lvndry/tv-dashboard) (MIT); no code was copied.
+
 ## Development dependencies and exports
 
 Development dependencies retain the licences in their npm packages. They are not copied into the TV JavaScript runtime.

@@ -14,8 +14,10 @@ window.CF_MANIFEST = {
     "assets/icons/metrics.js",
     "assets/wallpapers/catalog.js",
     "assets/ambient/catalog.js",
+    "assets/ambient/art.js",
     "assets/adaptive-ink.js",
     "assets/font-catalog.js",
+    "media.js",
     "main.js"
   ]
 };
