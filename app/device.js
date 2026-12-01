@@ -115,6 +115,17 @@
       api().launchAppControl(control, 'org.tizen.art-app', function () { finish(null); }, function (err) { finish(failure(err)); });
     } catch (err) { finish(failure(err)); }
   }
+  /* Opens one title in an app the way a Smart Hub preview tile does: a PAYLOAD
+     whose `values` is a JSON string (Moonfin reads { id, type, serverid } from it). */
+  function openTitle(id, values, done) {
+    if (!api()) { unavailable(done); return; }
+    var finish = bounded(done);
+    try {
+      var data = [new tizen.ApplicationControlData('PAYLOAD', [JSON.stringify({ values: JSON.stringify(values) })])];
+      var control = new tizen.ApplicationControl('http://samsung.com/appcontrol/operation/eden_resume', null, null, null, data);
+      api().launchAppControl(control, id, function () { finish(null); }, function (err) { finish(failure(err)); });
+    } catch (err) { finish(failure(err)); }
+  }
   function home(done) { launchApp('com.samsung.tv.csfs', done); }
   /* Many TVs (e.g. AU-series) have no launchable full Settings app; the Quick
      Settings panel is the closest reachable surface. */
@@ -141,5 +152,5 @@
       }, function (err) { finish(failure(err)); });
     } catch (err) { finish(failure(err)); }
   }
-  window.FrameDevice = { launch: launch, launchApp: launchApp, art: art, home: home, settings: settings, apps: apps, sources: sources, setSource: setSource, cancelSource: cancelSource };
+  window.FrameDevice = { launch: launch, launchApp: launchApp, openTitle: openTitle, art: art, home: home, settings: settings, apps: apps, sources: sources, setSource: setSource, cancelSource: cancelSource };
 }());

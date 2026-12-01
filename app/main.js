@@ -112,7 +112,7 @@
   var PRIVATE_FONTS = window.CleanFramePrivateFontIDs || [], fontMetrics = {}, unavailableFonts = {}, widthCache = {}, fontRevision = 0, fontsReady = false;
   var LOOK_VALUES = { bg: ['dark', 'light', 'photo', 'ambient', 'video'], layout: ['list', 'dock'], apps: ['icons', 'both', 'text'], font: Object.keys(FONTS).filter(function (id) { return id === 'manrope' || PRIVATE_FONTS.indexOf(id) >= 0; }), controls: ['icons', 'both', 'text'], focus: ['type', 'glass'], material: ['soft', 'frost', 'tint'] };
   var LOOK_NAMES = { bg: 'Background', layout: 'Layout', apps: 'Apps', font: 'Font', controls: 'Home controls', focus: 'Focus', material: 'Material' };
-  var VALUE_NAMES = { dark: 'Dark', light: 'Light', photo: 'Photo', ambient: 'Ambient photos', video: 'Aerial video', plain: 'Plain', accent: 'Colour', blur: 'Blur', off: 'Off', low: 'Low', medium: 'Medium', high: 'High', auto: 'Automatic', aerial: 'Aerial', clock: 'Clock', list: 'List', dock: 'Dock', type: 'Type', glass: 'Glass', soft: 'Soft', frost: 'Frost', tint: 'Clear tint', icons: 'Icons', both: 'Icons and text', text: 'Text' };
+  var VALUE_NAMES = { dark: 'Dark', light: 'Light', photo: 'Photo', ambient: 'Ambient photos', video: 'Aerial video', plain: 'Plain', accent: 'Colour', blur: 'Blur', off: 'Off', on: 'On', low: 'Low', medium: 'Medium', high: 'High', auto: 'Automatic', aerial: 'Aerial', clock: 'Clock', list: 'List', dock: 'Dock', type: 'Type', glass: 'Glass', soft: 'Soft', frost: 'Frost', tint: 'Clear tint', icons: 'Icons', both: 'Icons and text', text: 'Text' };
   var UTIL = { art: ['Screensaver', 'art'], apps: ['All apps', 'apps'], arrange: ['Arrange', 'arrange'], settings: ['Settings', 'settings'] };
   var APP_VERSION = '0.8.0'; // fallback only; the live value comes from the manifest (package.json)
   var MSG = {
@@ -706,13 +706,14 @@
         return;
       }
       if (f.zone === 'req') {
-        if (k === 'ok') { if (requestable()) openRequest(); return; }
+        if (k === 'ok') { lineOk(); return; }
+        if (k === x.prev || k === x.next) { if (lineOn()) mediaStep(k === x.next ? 1 : -1); return; }
         if (k === x.out) { f.zone = 'util'; f.u = clamp(S.lastUtil, 0, U.length - 1); return; }
         f.zone = 'apps';
         if (k === x.inn || k === 'back') return;
       }
       f.zone = 'apps';
-      if (k === x.out && requestable()) f.zone = 'req';
+      if (k === x.out && lineOn()) f.zone = 'req';
       else if (k === x.out) { f.zone = 'util'; f.u = clamp(S.lastUtil, 0, U.length - 1); }
       else if (k === 'back') openMessage('leave');
       else if (!h.length) { if (k === 'ok') addAppsRoute(); }
@@ -740,14 +741,15 @@
       return;
     }
     if (f.zone === 'req') {
-      if (k === 'ok') { if (requestable()) openRequest(); return; }
+      if (k === 'ok') { lineOk(); return; }
+      if (k === 'up' || k === 'down') { if (lineOn()) mediaStep(k === 'down' ? 1 : -1); return; }
       if (k === 'right') { f.zone = 'util'; f.u = clamp(S.lastUtil, 0, U.length - 1); return; }
       f.zone = 'apps';
       if (k === 'left' || k === 'back') return;
     }
     f.zone = 'apps';
     if (k === 'up' && i > 0) setSel(h[i - 1]);
-    else if (k === 'right' && requestable()) f.zone = 'req';
+    else if (k === 'right' && lineOn()) f.zone = 'req';
     else if (k === 'right') { f.zone = 'util'; f.u = clamp(S.lastUtil, 0, U.length - 1); }
     else if (k === 'down' && i < h.length - 1) setSel(h[i + 1]);
     else if (k === 'back') openMessage('leave');
@@ -1053,7 +1055,7 @@
     else openAppearance(id);
   }
   // Pages opened from Background return to it; Inputs returns to Samsung.
-  function axisValue(axis) { return axis === 'lib' ? S.c.ambientLib : S.c[axis]; }
+  function axisValue(axis) { return axis === 'lib' ? S.c.ambientLib : axis === 'fps' ? (fps.on ? 'on' : 'off') : S.c[axis]; }
   function detailParent(group) { return group === 'rotation' || group === 'library' ? 'Background' : group === 'inputs' ? 'Samsung' : 'Settings'; }
   var DETAIL_NAMES = { media: 'Media', library: 'Photos', screen: 'Screen', background: 'Background', layout: 'Layout', typography: 'Typography', focus: 'Focus', rotation: 'Rotation', samsung: 'Samsung', inputs: 'Inputs' };
   function choice(axis, value, disabled) {
@@ -1103,7 +1105,8 @@
         reason: inactive ? flat ? 'Materials are available with a Photo background.' : 'Choose Glass focus or the Dock layout to use materials.' : '' }
     ];
     if (t.group === 'screen') return [{ id: 'dim', title: 'Dim', items: options('dim', DIMS), reason: 'Automatic is Medium from 22:00 to 07:00, on Home only.' },
-      { id: 'saver', title: 'Screensaver', horizontal: true, items: options('saver', aerialReady() ? SAVERS : ['clock']) }];
+      { id: 'saver', title: 'Screensaver', horizontal: true, items: options('saver', aerialReady() ? SAVERS : ['clock']) },
+      { id: 'fps', title: 'Frame rate', horizontal: true, items: options('fps', ['off', 'on']), reason: 'A counter in the corner, for checking smoothness. Off again after a restart.' }];
     if (t.group === 'library') return [{ id: 'lib', title: '', items: options('lib', ['all'].concat(ambientLibs().map(function (l) { return l.id; }))),
       reason: ambientPool(S.c.ambientLib).length + ' photos · hotlinked, so one may be skipped if it is gone.' }];
     if (t.group === 'rotation') return [{ id: 'mode', title: '', items: options('mode', MODES.map(function (m) { return m.id; }), rotatable),
@@ -1187,7 +1190,8 @@
       else if (error && error.row === 'menuBg') applyMenuBg(error.patch.menuBg);
       else if (error && (error.row === 'dim' || error.row === 'saver')) applyPref(error.row, error.patch[error.row]);
       else if (error) setLook(error.patch, { row: error.row });
-    } else if (item.axis === 'mode') applyRotation(item.value);
+    } else if (item.axis === 'fps') { QA.fps(item.value === 'on'); render(); }
+    else if (item.axis === 'mode') applyRotation(item.value);
     else if (item.axis === 'lib') applyLibrary(item.value);
     else if (item.axis === 'menuBg') applyMenuBg(item.value);
     else if (item.axis === 'dim' || item.axis === 'saver') applyPref(item.axis, item.value);
@@ -1360,6 +1364,18 @@
     im.src = shown.glass;
     return mode;
   }
+  // A Settings list longer than the screen scrolls so the focused row (and its section title) stays in view.
+  function keepInView(box) {
+    var f = box && box.querySelector('.is-focus'), sec, head;
+    if (!f) return;
+    if (box.scrollHeight <= box.clientHeight) { box.scrollTop = 0; return; }
+    function y(e) { var v = 0; for (; e && e !== box; e = e.offsetParent) v += e.offsetTop; return v; }
+    sec = f.parentNode && f.parentNode.parentNode;
+    head = sec && /setting-section/.test(sec.className || '') && sec.querySelector('.setting-choice') === f ? sec : f;   // first choice: show its section title too
+    var top = y(head), bottom = y(f) + f.offsetHeight;
+    if (top < box.scrollTop) box.scrollTop = top;
+    else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = Math.min(top, bottom - box.clientHeight + 8);
+  }
   function render() {
     if (isPhotoBg()) lastWall[S.c.bg] = S.c.wall;   // remember the wallpaper per photo-like mode
     syncZeroKey();
@@ -1387,6 +1403,8 @@
     renderSheet(t, sheet);
     renderAppearance(t);
     renderFocusStatus(t);
+    if (t.id === 'settings') keepInView(document.querySelector('.settings-overview'));
+    else if (t.id === 'appearance') keepInView(document.querySelector('.appearance-rows:not(.wallpaper-picker)'));
   }
 
   function applyHomeFont() {
@@ -1416,17 +1434,34 @@
     renderMediaLine(t, hs);
   }
 
-  /* Request (Seerr): a title you don't have offers a pill under the line; Up (Dock)
-     or Right (List) from the app reaches it, OK asks first. */
-  function requestable() {
+  /* The pill under the line: a title you own opens in Moonfin; one you don't can be
+     requested through Seerr (OK asks first). Up (Dock) or Right (List) from the app reaches it. */
+  function moonfinApp() { for (var i = 0; i < APPS.length; i++) if (APPS[i].appId && /moonfin/i.test(APPS[i].appId + ' ' + APPS[i].name)) return APPS[i]; return null; }
+  function lineOn() { return !!(mediaLineEl && /is-on/.test(mediaLineEl.className) && mediaLineList); }
+  function lineAction() {
     var o = mediaLineItem && mediaLineItem.open;
-    return !!(mediaLineEl && /is-on/.test(mediaLineEl.className) && o && o.tmdbId && !o.available && !o.requested);
+    if (!mediaLineEl || !/is-on/.test(mediaLineEl.className) || !o) return null;
+    if (o.jellyfinId && moonfinApp()) return 'open';
+    return o.tmdbId && !o.available && !o.requested ? 'request' : null;
   }
+  function lineOk() {
+    var act = lineAction(), o = mediaLineItem && mediaLineItem.open, m = moonfinApp();
+    if (act === 'request') openRequest();
+    else if (act === 'open' && !busy) {
+      var values = { id: o.jellyfinId, type: o.type === 'episode' ? 'episode' : 'movie' };
+      if (o.serverId) values.serverid = o.serverId;
+      S.lastLaunch = m.name;
+      perform(m.name, function (done) { FrameDevice.openTitle(m.appId, values, done); });
+    }
+  }
+  // Focused, the line's button takes the focus; a title with no button focuses the line itself.
   function renderRequestPill(focus) {
-    var pill = mediaLineEl.children[3], o = mediaLineItem && mediaLineItem.open, on = requestable();
-    pill.textContent = requestNote || (on ? 'Request' : o && o.requested ? 'Requested' : '');
-    pill.className = 'ml-req' + (pill.textContent ? ' is-on' : '') + (on && focus ? ' is-focus' : '');
-    if (on) pill.setAttribute('data-action', 'home.request'); else pill.removeAttribute('data-action');
+    var pill = mediaLineEl.querySelector('.ml-req'), o = mediaLineItem && mediaLineItem.open, act = lineAction(), bare = focus && !act && lineOn();
+    pill.textContent = requestNote || (act === 'open' ? 'Open in ' + moonfinApp().name : act === 'request' ? 'Request' : o && o.requested ? 'Requested' : '');
+    pill.className = 'ml-req' + (pill.textContent ? ' is-on' : '') + (act && focus ? ' is-focus' : '');
+    if (act) pill.setAttribute('data-action', 'home.' + act); else pill.removeAttribute('data-action');
+    mediaLineEl.classList.toggle('is-focus', !!bare);
+    if (bare) mediaLineEl.setAttribute('data-action', 'home.line'); else mediaLineEl.removeAttribute('data-action');
   }
   function openRequest() {
     var item = mediaLineItem;
@@ -1468,16 +1503,42 @@
   /* What to watch, above the focused app (Dock) or under the clock (List).
      Cached titles paint at once; otherwise media.js is asked once focus has
      rested 300 ms, so sweeping along the dock asks nothing. */
+  // A carousel: the day's titles slide on every 3 s while the app keeps focus; with the line
+  // focused, left/right (up/down in List) step back and forth and it holds still. Coming back
+  // to an app carries on from the next title.
   var mediaLineEl = null, mediaLineFor = null, mediaLineTimer = 0, mediaLineItem = null, requestNote = '';
+  var mediaLineList = null, mediaLineAt = {}, mediaLineIdx = 0, mediaRotateTimer = 0, MEDIA_ROTATE_MS = 3000;
   function hideMediaLine() {
-    clearTimeout(mediaLineTimer); mediaLineFor = null; mediaLineItem = null; requestNote = '';
+    clearTimeout(mediaLineTimer); clearTimeout(mediaRotateTimer); mediaRotateTimer = 0;
+    mediaLineFor = null; mediaLineItem = null; mediaLineList = null; requestNote = '';
     if (mediaLineEl) mediaLineEl.className = 'media-line';
   }
+  function showMediaAt(id, i, dir) {
+    var spans = mediaLineEl.children, n = mediaLineList.length, k = ((i % n) + n) % n, item = mediaLineList[k], dots = '', j;
+    mediaLineItem = item; mediaLineIdx = k; mediaLineAt[id] = (k + 1) % n; requestNote = '';
+    spans[0].textContent = item.label; spans[1].textContent = item.title; spans[2].textContent = item.meta;
+    for (j = 0; n > 1 && j < n; j++) dots += '<i' + (j === k ? ' class="is-on"' : '') + '></i>';
+    spans[3].innerHTML = dots;
+    mediaLineEl.className = 'media-line is-on';
+    if (dir) { void mediaLineEl.offsetWidth; mediaLineEl.className = 'media-line is-on ' + (dir > 0 ? 'slide-next' : 'slide-prev'); }   // restart the slide
+    renderRequestPill(top().f.zone === 'req');
+  }
+  function rotateLater() {
+    clearTimeout(mediaRotateTimer); mediaRotateTimer = 0;
+    if (mediaLineList && mediaLineList.length > 1) mediaRotateTimer = setTimeout(function () { mediaNext(); rotateLater(); }, MEDIA_ROTATE_MS);
+  }
+  function mediaNext() {
+    var t = top();
+    if (!mediaLineList || mediaLineList.length < 2 || document.hidden || screensaver || t.id !== 'home' || t.f.zone !== 'apps') return;
+    showMediaAt(mediaLineFor, mediaLineIdx + 1, 1);
+  }
+  function mediaStep(d) { if (mediaLineList && mediaLineList.length > 1) { showMediaAt(mediaLineFor, mediaLineIdx + d, d); rotateLater(); } }
+  QA.mediaNext = mediaNext;
   function renderMediaLine(t, hs) {
     var M = mediaApi(), it = hs.items[hs.i], a = it && it.kind === 'app' ? app(it.id) : null, id, hit;
     if (!mediaLineEl) {
       mediaLineEl = document.createElement('div'); mediaLineEl.id = 'mediaLine'; mediaLineEl.className = 'media-line';
-      mediaLineEl.innerHTML = '<span class="ml-label"></span><span class="ml-title"></span><span class="ml-meta"></span><span class="ml-req" data-z="req" data-i="0"></span>';
+      mediaLineEl.innerHTML = '<span class="ml-label"></span><span class="ml-title"></span><span class="ml-meta"></span><span class="ml-dots"></span><span class="ml-req" data-z="req" data-i="0"></span>';
       caption.parentNode.appendChild(mediaLineEl);
     }
     if (!M || t.id !== 'home' || hs.mode !== 'browse' || (hs.zone !== 'apps' && hs.zone !== 'req') || !a || screensaver) { hideMediaLine(); return; }
@@ -1485,13 +1546,10 @@
     renderRequestPill(hs.zone === 'req');
     if (mediaLineFor === a.id) return;
     hideMediaLine(); mediaLineFor = id = a.id;
-    function paint(item) {
-      var spans = mediaLineEl.children;
-      if (mediaLineFor !== id || !item) return;
-      mediaLineItem = item;
-      spans[0].textContent = item.label; spans[1].textContent = item.title; spans[2].textContent = item.meta;
-      mediaLineEl.className = 'media-line is-on';
-      renderRequestPill(false);
+    function paint(list) {
+      if (mediaLineFor !== id || !list || !list.length) return;
+      mediaLineList = list; showMediaAt(id, mediaLineAt[id] || 0, 0);
+      rotateLater();
     }
     hit = M.cached(id);
     if (hit) { paint(hit); return; }
@@ -1831,7 +1889,7 @@
     appearanceTitle.textContent = DETAIL_NAMES[t.group];
     var at = detailLocation(t), selected = at.item, error = S.lookError, status = '', hint;
     function command(item, inner, cls) {
-      var applied = item.axis && (item.axis === 'lib' ? S.c.ambientLib : S.c[item.axis]) === item.value;
+      var applied = item.axis && axisValue(item.axis) === item.value;
       var loading = !!(item.axis && S.pending && S.pending.target[item.axis] === item.value && S.pending.row === item.axis);
       return '<button type="button" tabindex="-1" class="setting-choice' + (cls ? ' ' + cls : '') + (t.f.action === item.action ? ' is-focus' : '') + (item.disabled ? ' is-disabled' : '') + (applied ? ' is-applied' : '') + (loading ? ' is-loading' : '') + '"'
         + (item.axis ? ' role="radio" aria-checked="' + !!applied + '"' : '') + ' aria-label="' + esc(item.axis && item.value === 'both' ? 'Icons and text' : item.label) + '" aria-disabled="' + !!item.disabled + '" aria-busy="' + loading + '"'
@@ -2057,8 +2115,6 @@
     },
     settings: function (t, el) {
       var html = '', rows = settingsRows();
-      // Seven or more groups (Media, plus Restart to update) use tighter rows so the last stays above the OK hint.
-      el.list.className = 'settings-overview' + (rows.length >= 7 ? ' is-many' : '') + (rows.length >= 8 ? ' is-more' : '');
       rows.forEach(function (r) {
         html += '<button type="button" tabindex="-1" class="settings-group' + (r.id === t.f.id ? ' is-focus' : '') + '" data-z="row" data-i="0" data-id="' + r.id + '" data-action="settings.' + (r.id === 'editor' ? 'editor' : 'group.' + r.id) + '"><span class="settings-group-copy"><span class="settings-group-name">' + esc(r.label) + '</span><span class="settings-group-value">' + esc(r.value) + '</span></span>' + icon('right') + '</button>';
       });

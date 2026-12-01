@@ -632,6 +632,13 @@ try {
     await nav('back'); for (let i = 0; i < 5; i++) await current.keyboard.press('Digit0');
     check('Presses of 0 away from Settings do nothing', !(await overlay.isVisible()));
     check('Leaving Settings gives the 0 key back', !(await taken()), await current.evaluate(() => __tv.keys));
+    await group('screen');
+    check('Screen offers a Frame rate switch for remotes without number keys', (await call('actions')).includes('choice.fps.on'), await call('actions'));
+    await act('choice.fps.on');
+    await current.waitForFunction(() => /fps/.test((document.getElementById('fpsOverlay') || {}).textContent || ''), null, { timeout: 2500 });
+    check('Frame rate On shows the overlay', await overlay.isVisible());
+    await act('choice.fps.off');
+    check('Frame rate Off hides it', !(await overlay.isVisible()));
   });
   await run('Media sign-in', async () => {
     let polls = 0;
@@ -688,7 +695,7 @@ try {
     const signedIn = JSON.stringify({ jf: {}, seerr: { url: 'http://seerr.test:5055', key: 'k' } });
     const film = i => ({ id: 10 + i, mediaType: 'movie', title: 'A Very Long Film Title Number ' + i + ' That Keeps Going Well Past The Edge Of The Line', releaseDate: '2024-05-01', voteAverage: 7.94 });
     const setup = signed => async p => {
-      if (signed) await p.addInitScript(v => { localStorage.setItem('cf.media.v1', v); localStorage.removeItem('cf.media.peek.v1'); }, signedIn);
+      if (signed) await p.addInitScript(v => { localStorage.setItem('cf.media.v1', v); localStorage.removeItem('cf.media.peek.v2'); }, signedIn);
       await p.route(/^http:\/\/seerr\.test/, route => {
         const u = new URL(route.request().url());
         if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
@@ -717,6 +724,55 @@ try {
     check('A failed request shows no line', !(await current.locator('#mediaLine.is-on').count()), await current.evaluate(() => document.getElementById('mediaLine').textContent));
     await scene('settings');
     check('The line is hidden behind Settings', !(await current.locator('#mediaLine').isVisible()) || !(await current.locator('#mediaLine.is-on').count()));
+  });
+  await run('Media line rotates and opens in Moonfin', async () => {
+    const json = body => ({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: JSON.stringify(body) });
+    const films = [{ id: 1, mediaType: 'movie', title: 'First Film', releaseDate: '2024-01-01' }, { id: 2, mediaType: 'movie', title: 'Owned Film', releaseDate: '2023-01-01', mediaInfo: { status: 5, jellyfinMediaId: 'jf1' } },
+      { id: 3, mediaType: 'movie', title: 'Third Film', releaseDate: '2022-01-01' }];
+    // Moonfin sits at the end of the dock, as an app added from All Apps does.
+    await page({ seed: baseline({ dock: PRIMARY.concat('moonfin'), appRecords: [{ id: 'moonfin', appId: 'MoonfinApp.moonfin', name: 'Moonfin' }] }) }, async p => {
+      await p.addInitScript(() => {
+        localStorage.setItem('cf.media.v1', JSON.stringify({ jf: {}, seerr: { url: 'http://seerr.test:5055', key: 'k' } })); localStorage.removeItem('cf.media.peek.v2');
+      });
+      await p.route(/^http:\/\/seerr\.test/, route => {
+        const u = new URL(route.request().url());
+        if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
+        return route.fulfill(json({ '/api/v1/settings/public': { discoverRegion: 'CA' }, '/api/v1/watchproviders/movies': [{ id: 8, name: 'Netflix' }],
+          '/api/v1/discover/movies': { results: films }, '/api/v1/discover/tv': { results: [] }, '/api/v1/discover/trending': { results: films } }[u.pathname] || {}));
+      });
+    });
+    await scene('home');
+    const title = () => current.evaluate(() => document.querySelector('#mediaLine.is-on .ml-title')?.textContent || '');
+    await current.waitForFunction(() => document.querySelector('#mediaLine.is-on'), null, { timeout: 4000 });
+    const app = (await state()).focusAction, first = await title();
+    check('QA can step the line', await current.evaluate(() => typeof ShoreQA.mediaNext === 'function'));
+    await current.evaluate(() => ShoreQA.mediaNext());
+    const second = await title();
+    check('The line moves on to another title', second && second !== first, [first, second]);
+    const before = await title();
+    await current.waitForFunction(t => document.querySelector('#mediaLine.is-on .ml-title')?.textContent !== t, before, { timeout: 4500 });
+    check('On its own the line slides on within 3 s', await title() !== before);
+    await nav('right'); await nav('left');
+    await current.waitForFunction(() => document.querySelector('#mediaLine.is-on'));
+    const second2 = await title();
+    await nav('right'); await nav('left');
+    await current.waitForFunction(() => document.querySelector('#mediaLine.is-on'));
+    check('Coming back to the app shows the next title', (await state()).focusAction === app && (await title()) !== second2, [second2, await title()]);
+    for (let i = 0; i < 3 && (await title()) !== 'Owned Film'; i++) await current.evaluate(() => ShoreQA.mediaNext());
+    check('A title you own offers Open in Moonfin', await current.locator('#mediaLine .ml-req').textContent() === 'Open in Moonfin');
+    await nav('up');
+    check('Up from the app reaches Open', (await state()).focusAction === 'home.open', await call('where'));
+    await current.evaluate(() => ShoreQA.mediaNext());
+    check('The line holds still while its button has focus', await title() === 'Owned Film');
+    await nav('right');
+    check('Right on the line steps to the next title', await title() !== 'Owned Film');
+    await nav('left');
+    check('Left steps back', await title() === 'Owned Film');
+    check('Dots show how many titles there are and which is shown', await current.evaluate(() => { const d = [...document.querySelectorAll('#mediaLine .ml-dots i')]; return d.length === 3 && d.filter(x => x.className === 'is-on').length === 1; }));
+    await nav('ok');
+    await current.waitForFunction(() => __tv.calls.some(c => c.method === 'launchAppControl'));
+    const sent = await current.evaluate(() => { const c = __tv.calls.find(x => x.method === 'launchAppControl'); const d = c.control.data.find(x => x.key === 'PAYLOAD'); return { id: c.id, op: c.control.operation, payload: JSON.parse(JSON.parse(d.value[0]).values) }; });
+    check('OK opens that title in Moonfin', sent.id === 'MoonfinApp.moonfin' && sent.payload.id === 'jf1' && sent.payload.type === 'movie', sent);
   });
   await run('Ambient library from Jellyfin', async () => {
     const jpg = readFileSync(root + 'app/assets/wallpapers/alpine-thumb.jpg');
@@ -797,7 +853,7 @@ try {
     const posts = [];
     const json = body => ({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: JSON.stringify(body) });
     await page({}, async p => {
-      await p.addInitScript(() => { localStorage.setItem('cf.media.v1', JSON.stringify({ jf: {}, seerr: { url: 'http://seerr.test:5055', key: 'k' } })); localStorage.removeItem('cf.media.peek.v1'); });
+      await p.addInitScript(() => { localStorage.setItem('cf.media.v1', JSON.stringify({ jf: {}, seerr: { url: 'http://seerr.test:5055', key: 'k' } })); localStorage.removeItem('cf.media.peek.v2'); });
       await p.route(/^http:\/\/seerr\.test/, route => {
         const r = route.request(), u = new URL(r.url());
         if (r.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
@@ -886,6 +942,26 @@ try {
     check('Settings says Media is signed out', /Media\s+Signed out/.test(await current.locator('[data-action="settings.group.media"]').innerText()), await current.locator('[data-action="settings.group.media"]').innerText());
     await act('settings.group.media');
     check('The Media page offers signing in again', (await call('actions')).includes('media.jfSignIn') && /Sign in again/.test(await current.locator('#stage').innerText()));
+  });
+  await run('Settings scroll instead of squeezing', async () => {
+    await page(); await scene('settings');
+    const box = sel => current.evaluate(sel => { const e = document.querySelector(sel), s = document.getElementById('stage').getBoundingClientRect(), k = 1920 / s.width, b = e.getBoundingClientRect();
+      return { top: (b.top - s.top) * k, bottom: (b.bottom - s.top) * k, height: b.height * k, bar: e.offsetWidth - e.clientWidth, scroll: e.scrollTop }; }, sel);
+    check('Groups keep their full height', (await box('.settings-group')).height >= 111, await box('.settings-group'));
+    for (let i = 0; i < 10; i++) await nav('down');
+    const list = await box('.settings-overview'), last = await box('.settings-group.is-focus');
+    check('Down reaches the last group, scrolled into view above the hint', last.top >= list.top - 1 && last.bottom <= list.bottom + 1 && list.bottom <= 968 && list.scroll > 0, { list, last });
+    check('No scrollbar shows', list.bar === 0, list);
+    for (let i = 0; i < 10; i++) await nav('up');
+    check('Up scrolls back to the top', (await box('.settings-overview')).scroll === 0);
+    await closePage();
+    await page();
+    await group('background'); await act('choice.bg.ambient');
+    await current.waitForFunction(() => !ShoreQA.state().pending);
+    for (let i = 0; i < 12; i++) await nav('down');
+    const rows = await box('.appearance-rows'), focus = await box('.appearance-rows .is-focus');
+    check('The last Background row scrolls into view', focus.bottom <= rows.bottom + 1 && rows.bottom <= 1080 && focus.top >= rows.top - 1, { rows, focus, action: (await state()).focusAction });
+    check('Its scrollbar is hidden too', rows.bar === 0, rows);
   });
   await run('Settings overview and visible choices', async () => {
     await page(); await scene('settings');

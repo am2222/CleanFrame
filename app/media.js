@@ -50,6 +50,7 @@
   function forget(kind) {
     try {
       window.localStorage.removeItem('cf.media.peek.v1');
+      window.localStorage.removeItem('cf.media.peek.v2');
       window.localStorage.removeItem(kind === 'seerr' ? 'cf.media.prov.v1' : 'cf.media.backdrops.v1');
     } catch (e) { /* storage blocked */ }
   }
@@ -138,11 +139,11 @@
   }
 
   /* ---------- The line above the dock ----------
-     One item per app per day: Moonfin/Jellyfin get the owner's own titles; a
-     streaming app gets one of its popular titles from Seerr; anything else gets
-     what's trending. Cached by local date, so the first look of the day asks and
-     every other look is instant. A failure shows nothing for a minute. */
-  var PEEK_KEY = 'cf.media.peek.v1', PROV_KEY = 'cf.media.prov.v1', PROV_MS = 7 * 86400000, failedAt = {}, pending = {};
+     A short list per app per day, which Home rotates through: Moonfin/Jellyfin get
+     the owner's own titles; a streaming app gets its popular titles from Seerr;
+     anything else gets what's trending. Cached by local date, so the first look of
+     the day asks and every other look is instant. A failure shows nothing for a minute. */
+  var PEEK_KEY = 'cf.media.peek.v2', PEEK_MAX = 10, PROV_KEY = 'cf.media.prov.v1', PROV_MS = 7 * 86400000, failedAt = {}, pending = {};
   function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function hash(s) { var h = 0, i; for (i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 100003; return h; }
   function norm(s) { return String(s || '').toLowerCase().replace(/\+/g, 'plus').replace(/[^a-z0-9]/g, ''); }
@@ -150,41 +151,51 @@
   function writeJson(key, v) { try { window.localStorage.setItem(key, JSON.stringify(v)); } catch (e) { /* storage full */ } }
   function cached(id) {
     var c = readJson(PEEK_KEY);
-    var it = c && c.date === today() && c.items && c.items[id];
-    return it && state()[it.src] === 'signed-in' ? it : null;   // never show a line from a signed-out service
+    var list = c && c.date === today() && c.items && c.items[id];
+    return list && list.length && state()[list[0].src] === 'signed-in' ? list : null;   // never show a line from a signed-out service
   }
-  function remember(id, item) {
+  function remember(id, list) {
     var c = readJson(PEEK_KEY);
     if (!c || c.date !== today()) c = { date: today(), items: {} };
-    c.items[id] = item; writeJson(PEEK_KEY, c);
+    c.items[id] = list; writeJson(PEEK_KEY, c);
   }
   function fromJellyfin(it, label) {
     var episode = it.Type === 'Episode';
     return { src: 'jellyfin', label: label, title: episode ? it.SeriesName : it.Name,
       meta: episode ? (it.ParentIndexNumber !== undefined && it.ParentIndexNumber !== null ? 'S' + it.ParentIndexNumber + ' ' : '') + 'E' + it.IndexNumber + ' · ' + it.Name : [it.ProductionYear, it.Type === 'Series' ? 'Series' : 'Film'].filter(Boolean).join(' · '),
-      open: { jellyfinId: it.Id, available: true } };
+      open: { jellyfinId: it.Id, serverId: it.ServerId, type: episode ? 'episode' : it.Type === 'Series' ? 'series' : 'movie', available: true } };
   }
   function fromSeerr(r, label) {
     var tv = r.mediaType === 'tv', date = (tv ? r.firstAirDate : r.releaseDate) || '', v = Number(r.voteAverage) || 0;
+    var mi = r.mediaInfo || {}, open = { tmdbId: r.id, mediaType: tv ? 'tv' : 'movie', type: tv ? 'series' : 'movie', available: mi.status === 5 };
+    if (open.available && mi.jellyfinMediaId) open.jellyfinId = mi.jellyfinMediaId;   // already yours: opens in Moonfin
     return { src: 'seerr', label: label, title: tv ? r.name : r.title,
       meta: [v > 0 ? '★ ' + (Math.round(v * 10) / 10).toFixed(1) : '', date.slice(0, 4), tv ? 'Series' : 'Film'].filter(Boolean).join(' · '),
-      open: { tmdbId: r.id, mediaType: tv ? 'tv' : 'movie', available: !!(r.mediaInfo && r.mediaInfo.status === 5) } };
+      open: open };
   }
-  function pick(list, id) { return list.length ? list[hash(today() + id) % Math.min(10, list.length)] : null; }
+  // The day's list starts at a different title for each app and each day.
+  function turn(list, id) {
+    var n = list.length, k = n ? hash(today() + id) % n : 0;
+    return list.slice(k).concat(list.slice(0, k));
+  }
   function personal(done) {
-    var u = cfg.jf.userId;
-    function first(err, j) { return !err && j && (j.Items || j)[0] || null; }
-    call('jellyfin', '/Users/' + u + '/Items/Resume?Limit=1&MediaTypes=Video', function (e1, j1) {
-      if (first(e1, j1)) { done(fromJellyfin(first(e1, j1), 'Continue watching')); return; }
-      if (e1 && (isDown('jellyfin') || state().jellyfin !== 'signed-in')) { done(null); return; }
-      call('jellyfin', '/Shows/NextUp?Limit=1&UserId=' + u, function (e2, j2) {
-        if (first(e2, j2)) { done(fromJellyfin(first(e2, j2), 'Next up')); return; }
-        if (e2 && (isDown('jellyfin') || state().jellyfin !== 'signed-in')) { done(null); return; }
-        call('jellyfin', '/Users/' + u + '/Items/Latest?Limit=1&IncludeItemTypes=Movie,Series', function (e3, j3) {
-          done(first(e3, j3) ? fromJellyfin(first(e3, j3), 'New in your library') : null);
+    var u = cfg.jf.userId, out = [], seen = {};
+    var steps = [['/Users/' + u + '/Items/Resume?Limit=4&MediaTypes=Video', 'Continue watching'], ['/Shows/NextUp?Limit=4&UserId=' + u, 'Next up'],
+      ['/Users/' + u + '/Items/Latest?Limit=4&IncludeItemTypes=Movie,Series', 'New in your library']];
+    function step(i) {
+      if (i >= steps.length) { done(out.length ? out : null); return; }
+      call('jellyfin', steps[i][0], function (err, j) {
+        var items = !err && j ? (Array.isArray(j) ? j : j.Items || []) : [];
+        if (err && (isDown('jellyfin') || state().jellyfin !== 'signed-in')) { done(out.length && state().jellyfin === 'signed-in' ? out : null); return; }
+        items.forEach(function (it) {
+          var key = it.Type === 'Episode' ? 'series:' + (it.SeriesId || it.SeriesName) : it.Id;   // one episode per show
+          if (seen[key] || out.length >= PEEK_MAX) return;
+          seen[key] = true; out.push(fromJellyfin(it, steps[i][1]));
         });
+        step(i + 1);
       });
-    });
+    }
+    step(0);
   }
   function tvRegion() {
     var lang = window.navigator && window.navigator.language || '';
@@ -218,15 +229,15 @@
       if (++got < 2) return;
       if (failed === 2) { done(null); return; }
       for (i = 0; i < 5; i++) { if (mv[i]) list.push(mv[i]); if (tv[i]) list.push(tv[i]); }
-      done(list.length ? fromSeerr(pick(list, id), 'Popular on ' + name) : null);
+      done(list.length ? turn(list, id).map(function (r) { return fromSeerr(r, 'Popular on ' + name); }) : null);
     }
     call('seerr', '/api/v1/discover/movies' + q, function (e, j) { if (e) failed++; mv = results(j).map(function (r) { r.mediaType = 'movie'; return r; }); back(); });
     call('seerr', '/api/v1/discover/tv' + q, function (e, j) { if (e) failed++; tv = results(j).map(function (r) { r.mediaType = 'tv'; return r; }); back(); });
   }
   function trending(id, done) {
     call('seerr', '/api/v1/discover/trending?page=1', function (e, j) {
-      var r = e ? null : pick(results(j), id);
-      done(r ? fromSeerr(r, 'Trending') : null);
+      var list = e ? [] : results(j).slice(0, PEEK_MAX);
+      done(list.length ? turn(list, id).map(function (r) { return fromSeerr(r, 'Trending'); }) : null);
     });
   }
   function peek(id, name, done) {
@@ -234,10 +245,10 @@
     if (hit) { done(hit); return; }
     if (failedAt[id] && fresh(failedAt[id], RETRY_MS)) { done(null); return; }
     if (pending[id]) { done(null); return; }   // one question per app at a time
-    function finish(item) {
+    function finish(list) {
       delete pending[id];
-      if (!item) failedAt[id] = Date.now(); else { delete failedAt[id]; remember(id, item); }
-      done(item || null);
+      if (!list) failedAt[id] = Date.now(); else { delete failedAt[id]; remember(id, list); }
+      done(list || null);
     }
     pending[id] = true;
     if (/moonfin|jellyfin/i.test(name)) { if (st.jellyfin === 'signed-in' && !isDown('jellyfin')) personal(finish); else { delete pending[id]; done(null); } return; }
@@ -312,7 +323,9 @@
       if (err && status !== 409) { done(err); return; }
       c = readJson(PEEK_KEY);
       if (c && c.items) {
-        Object.keys(c.items).forEach(function (k) { var it = c.items[k]; if (it.open && it.open.tmdbId === o.tmdbId) it.open.requested = true; });
+        Object.keys(c.items).forEach(function (k) {
+          (c.items[k] || []).forEach(function (it) { if (it.open && it.open.tmdbId === o.tmdbId) it.open.requested = true; });
+        });
         writeJson(PEEK_KEY, c);
       }
       o.requested = true;
