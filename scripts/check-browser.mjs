@@ -1103,4 +1103,6 @@ finally {
   writeFileSync(out + 'checks.json', JSON.stringify(report, null, 2) + '\n');
 }
 console.log(report.checks.filter(c => c.passed).length + ' checks passed; ' + report.failures.length + ' failure(s). Report: .local/qa/checks.json');
+// Print what failed: CI keeps the log even when nobody downloads the report.
+for (const f of report.failures) console.error('FAILED ' + (f.section ? f.section + ' > ' : '') + (f.name || '') + (f.detail ? ': ' + JSON.stringify(f.detail).slice(0, 2000) : f.error ? ': ' + String(f.error).split('\n')[0] : ''));
 if (report.failures.length) process.exitCode = 1;
