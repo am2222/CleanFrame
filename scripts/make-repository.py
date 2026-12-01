@@ -35,6 +35,9 @@ PAGES = 'https://am2222.github.io/CleanFrame/'
 PREVIEW = 'https://raw.githubusercontent.com/am2222/CleanFrame/main/docs/images/cleanframe-dock.jpg'
 WGT_SUFFIX = '.wgt'
 MAX_RELEASES = 10
+# Apps2Samsung lists, searches and groups a signed repository's app by its release
+# name, not the provider's displayName, so every release carries the app's name.
+APP_NAME = 'CleanFrame'
 
 
 def api(path):
@@ -85,7 +88,7 @@ def release_entry(rel, app_id, package_id, required):
     if icon.is_file():
         asset['icon'] = PAGES + 'icon.png'
         asset['icon_digest'] = 'sha256:' + hashlib.sha256(icon.read_bytes()).hexdigest()
-    return {'tag_name': rel['tag_name'], 'name': rel.get('name') or rel['tag_name'],
+    return {'tag_name': rel['tag_name'], 'name': APP_NAME,
             'published_at': rel.get('published_at'), 'draft': False, 'assets': [asset]}
 
 
@@ -110,11 +113,11 @@ def build_manifest():
             'id': 'cleanframe',
             'category': 'home',
             'url': 'https://api.github.com/repos/%s/releases' % REPO,
-            'displayName': 'CleanFrame',
+            'displayName': APP_NAME,
             'source_url': 'https://github.com/' + REPO,
             'flags': ['self-updating'],
             'buildInfo': {
-                'name': 'CleanFrame',
+                'name': APP_NAME,
                 'description': 'A quieter TV home screen with Aerial and Ambient backgrounds, an idle screensaver and self-updates.',
                 'previewImage': PREVIEW,
             },
