@@ -1,5 +1,45 @@
 # Changelog
 
+## [0.14.0](https://github.com/am2222/CleanFrame/compare/v0.13.0...v0.14.0) (2026-12-01)
+
+
+### Features
+
+* **media:** open a title you own straight in Moonfin ([5548cbb](https://github.com/am2222/CleanFrame/commit/5548cbb037101e49820361e4d67cb764745fccbb))
+* **media:** open a title you own straight in Moonfin ([47085ee](https://github.com/am2222/CleanFrame/commit/47085eefbaf36428e4991d800a43dcde9d58e3b9))
+* **media:** open a title you own straight in Moonfin ([e9b22b8](https://github.com/am2222/CleanFrame/commit/e9b22b8e176151eabc21118dc7f8beaab4188e83))
+* **media:** open a title you own straight in Moonfin ([3a6f522](https://github.com/am2222/CleanFrame/commit/3a6f522d72f860af250fa18df7d6b78e754dda85))
+* **media:** open a title you own straight in Moonfin ([4f1290e](https://github.com/am2222/CleanFrame/commit/4f1290e378af0e51152b7d2a42ccbc74309f20aa))
+* **media:** open a title you own straight in Moonfin ([e36a541](https://github.com/am2222/CleanFrame/commit/e36a54171ec0d16258ffca80db05e436facbffc6))
+* **media:** turn the line above the dock into a title carousel ([5548cbb](https://github.com/am2222/CleanFrame/commit/5548cbb037101e49820361e4d67cb764745fccbb))
+* **media:** turn the line above the dock into a title carousel ([47085ee](https://github.com/am2222/CleanFrame/commit/47085eefbaf36428e4991d800a43dcde9d58e3b9))
+* **media:** turn the line above the dock into a title carousel ([e9b22b8](https://github.com/am2222/CleanFrame/commit/e9b22b8e176151eabc21118dc7f8beaab4188e83))
+* **media:** turn the line above the dock into a title carousel ([3a6f522](https://github.com/am2222/CleanFrame/commit/3a6f522d72f860af250fa18df7d6b78e754dda85))
+* **media:** turn the line above the dock into a title carousel ([4f1290e](https://github.com/am2222/CleanFrame/commit/4f1290e378af0e51152b7d2a42ccbc74309f20aa))
+* **media:** turn the line above the dock into a title carousel ([e36a541](https://github.com/am2222/CleanFrame/commit/e36a54171ec0d16258ffca80db05e436facbffc6))
+* **screen:** add a Frame rate switch to Settings ([5548cbb](https://github.com/am2222/CleanFrame/commit/5548cbb037101e49820361e4d67cb764745fccbb))
+* **screen:** add a Frame rate switch to Settings ([47085ee](https://github.com/am2222/CleanFrame/commit/47085eefbaf36428e4991d800a43dcde9d58e3b9))
+* **screen:** add a Frame rate switch to Settings ([e9b22b8](https://github.com/am2222/CleanFrame/commit/e9b22b8e176151eabc21118dc7f8beaab4188e83))
+* **screen:** add a Frame rate switch to Settings ([3a6f522](https://github.com/am2222/CleanFrame/commit/3a6f522d72f860af250fa18df7d6b78e754dda85))
+* **screen:** add a Frame rate switch to Settings ([4f1290e](https://github.com/am2222/CleanFrame/commit/4f1290e378af0e51152b7d2a42ccbc74309f20aa))
+* **screen:** add a Frame rate switch to Settings ([e36a541](https://github.com/am2222/CleanFrame/commit/e36a54171ec0d16258ffca80db05e436facbffc6))
+* **settings:** scroll long Settings lists instead of squeezing them ([5548cbb](https://github.com/am2222/CleanFrame/commit/5548cbb037101e49820361e4d67cb764745fccbb))
+* **settings:** scroll long Settings lists instead of squeezing them ([47085ee](https://github.com/am2222/CleanFrame/commit/47085eefbaf36428e4991d800a43dcde9d58e3b9))
+* **settings:** scroll long Settings lists instead of squeezing them ([e9b22b8](https://github.com/am2222/CleanFrame/commit/e9b22b8e176151eabc21118dc7f8beaab4188e83))
+* **settings:** scroll long Settings lists instead of squeezing them ([3a6f522](https://github.com/am2222/CleanFrame/commit/3a6f522d72f860af250fa18df7d6b78e754dda85))
+* **settings:** scroll long Settings lists instead of squeezing them ([4f1290e](https://github.com/am2222/CleanFrame/commit/4f1290e378af0e51152b7d2a42ccbc74309f20aa))
+* **settings:** scroll long Settings lists instead of squeezing them ([e36a541](https://github.com/am2222/CleanFrame/commit/e36a54171ec0d16258ffca80db05e436facbffc6))
+
+
+### Bug Fixes
+
+* **screensaver:** stay dark while the Aerial clip loads ([5548cbb](https://github.com/am2222/CleanFrame/commit/5548cbb037101e49820361e4d67cb764745fccbb))
+* **screensaver:** stay dark while the Aerial clip loads ([47085ee](https://github.com/am2222/CleanFrame/commit/47085eefbaf36428e4991d800a43dcde9d58e3b9))
+* **screensaver:** stay dark while the Aerial clip loads ([e9b22b8](https://github.com/am2222/CleanFrame/commit/e9b22b8e176151eabc21118dc7f8beaab4188e83))
+* **screensaver:** stay dark while the Aerial clip loads ([3a6f522](https://github.com/am2222/CleanFrame/commit/3a6f522d72f860af250fa18df7d6b78e754dda85))
+* **screensaver:** stay dark while the Aerial clip loads ([4f1290e](https://github.com/am2222/CleanFrame/commit/4f1290e378af0e51152b7d2a42ccbc74309f20aa))
+* **screensaver:** stay dark while the Aerial clip loads ([e36a541](https://github.com/am2222/CleanFrame/commit/e36a54171ec0d16258ffca80db05e436facbffc6))
+
 ## [0.13.0](https://github.com/am2222/CleanFrame/compare/v0.12.1...v0.13.0) (2026-12-01)
 
 
