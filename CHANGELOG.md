@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.12.0](https://github.com/am2222/CleanFrame/compare/v0.11.3...v0.12.0) (2026-12-01)
+
+
+### Features
+
+* **ambient:** add a menu background option for Ambient photos ([5373f10](https://github.com/am2222/CleanFrame/commit/5373f107d49762023de71f2e7a196ad1ae2b0fbe))
+* **ambient:** add a menu background option for Ambient photos ([bbf6888](https://github.com/am2222/CleanFrame/commit/bbf6888ca3ae2296f3b2fb2812316db61a792d1b))
+
+
+### Bug Fixes
+
+* **ambient:** draw the blurred menu background on older installs ([4807bf5](https://github.com/am2222/CleanFrame/commit/4807bf580856d814a77fcae55ceb0f08270762b4))
+* **ambient:** draw the blurred menu background on older installs ([2f3a578](https://github.com/am2222/CleanFrame/commit/2f3a578ef76fb3e300f66e0cebd7b347ac7d150a))
+* **ambient:** keep the top-right controls legible on bright photos ([5373f10](https://github.com/am2222/CleanFrame/commit/5373f107d49762023de71f2e7a196ad1ae2b0fbe))
+* **ambient:** keep the top-right controls legible on bright photos ([bbf6888](https://github.com/am2222/CleanFrame/commit/bbf6888ca3ae2296f3b2fb2812316db61a792d1b))
+* **ambient:** show the focused top button on the ambient background ([4807bf5](https://github.com/am2222/CleanFrame/commit/4807bf580856d814a77fcae55ceb0f08270762b4))
+* **ambient:** show the focused top button on the ambient background ([2f3a578](https://github.com/am2222/CleanFrame/commit/2f3a578ef76fb3e300f66e0cebd7b347ac7d150a))
+
 ## [0.11.3](https://github.com/am2222/CleanFrame/compare/v0.11.2...v0.11.3) (2026-11-30)
 
 
