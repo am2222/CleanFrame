@@ -331,15 +331,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 .f-type .sheet .sc.is-lifted .panel-content,.f-type .sheet .er.is-lifted .panel-content{transform:none}
 
 /* Settings overview: each group carries one short, committed summary. */
-.settings-overview{position:absolute;left:112px;top:212px;width:1056px}
+.settings-overview{position:absolute;left:112px;top:212px;width:1056px;max-height:736px;overflow-x:hidden;overflow-y:auto}
+/* Long Settings lists scroll with focus, with no scrollbar drawn. */
+.settings-overview::-webkit-scrollbar,.appearance-rows::-webkit-scrollbar{display:none;width:0;height:0}
 .settings-group{width:100%;height:112px;padding:12px 32px 12px 28px;border-radius:20px;display:flex;align-items:center;justify-content:space-between;color:var(--ink);transition:background-color 140ms linear,color 140ms linear}
 .settings-group+.settings-group{margin-top:8px}
-.settings-overview.is-many{top:176px}
-.settings-overview.is-many .settings-group{height:92px;padding-top:3px;padding-bottom:3px}
-.settings-overview.is-many .settings-group+.settings-group{margin-top:4px}
-.settings-overview.is-more .settings-group{height:84px;padding-top:1px;padding-bottom:1px}
-.settings-overview.is-more .settings-group-name{line-height:46px}
-.settings-overview.is-more .settings-group-value{line-height:30px}
 .settings-group-copy{min-width:0;display:flex;flex-direction:column}
 .settings-group-name{font-size:40px;line-height:48px;font-weight:500;letter-spacing:-.6px}
 .settings-group-value{font-size:26px;line-height:34px;color:var(--mute);white-space:nowrap}
@@ -522,6 +518,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 .settings-back{position:absolute;left:124px;top:60px;pointer-events:auto}
 .settings-title{position:absolute;left:140px;top:132px;font-size:56px;line-height:68px;font-weight:500;letter-spacing:-1.6px}
 .appearance-rows{position:absolute;left:140px;top:244px;width:640px;pointer-events:auto}
+.appearance-rows:not(.wallpaper-picker){bottom:48px;overflow-x:hidden;overflow-y:auto}
 .setting-section+.setting-section{margin-top:32px}
 .setting-label{margin-bottom:12px;font-size:28px;line-height:36px;font-weight:500;letter-spacing:-.2px;color:var(--mute)}
 .setting-options{display:flex;flex-direction:column}
@@ -691,6 +688,7 @@ html:not(.has-aerial) #aerialPlayer,html:not(.has-aerial) #aerialVideo{display:n
 #aerialPoster{position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;object-fit:cover;background:#0d0d0d;opacity:1;transition:opacity 600ms linear;display:none}
 html.has-aerial #aerialPoster{display:block}
 html.has-aerial.aerial-ready #aerialPoster{opacity:0}
+#aerialPoster.is-dark{background:#000}
 html.has-aerial,html.has-aerial body,.bg-video,.bg-video .scene{background:transparent}
 .stage{z-index:1}
 .bg-video{--mute:rgba(246,241,231,.78);--faint:rgba(246,241,231,.58);--line:rgba(246,241,231,.18);--knock:#0d0d0d;--ink:#f6f1e7;--plate:rgba(255,250,240,.22);--plate-edge:inset 0 1px 0 rgba(255,250,240,.2);--lift:rgba(255,250,240,.32)}
@@ -747,6 +745,23 @@ html:not(.has-aerial) #aerialInfo{display:none}
 .media-line .ml-req{display:none;margin-top:14px;padding:0 22px;height:52px;line-height:52px;border-radius:26px;font-size:26px;font-weight:600;letter-spacing:0;background:rgba(8,11,16,.46);color:#f6f1e7;text-shadow:none;width:auto}
 .media-line .ml-req.is-on{display:inline-block}
 .media-line .ml-req.is-focus{background:var(--solid);color:var(--solid-ink)}
+/* Carousel: dots under the line, a short slide as titles change, and a focus ring when the line itself has focus. */
+.media-line .ml-dots{margin-top:14px;height:10px;line-height:10px;font-size:0}
+.media-line .ml-dots i{display:inline-block;vertical-align:top;width:10px;height:10px;margin-right:10px;border-radius:5px;background:#f6f1e7;opacity:.5;box-shadow:0 0 0 1px rgba(0,0,0,.3),0 1px 5px rgba(0,0,0,.6);transition:opacity 160ms linear,width 160ms var(--ease)}
+.media-line .ml-dots i.is-on{width:28px;opacity:1}
+.l-list .media-line .ml-dots i{margin:0 0 0 10px}
+.media-line .ml-dots{height:22px;line-height:22px}
+.media-line .ml-dots i{margin-top:6px}
+.media-line .ml-arrow{display:inline-block;vertical-align:top;width:28px;height:28px;margin:-3px 10px 0 -6px;stroke:#f6f1e7;stroke-width:3.2;fill:none;opacity:.75;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7));transition:opacity 160ms linear}
+.media-line .ml-arrow:last-child{margin:-3px 0 0 -2px}
+.media-line.is-active .ml-arrow{opacity:1}
+.l-list .media-line .ml-arrow{transform:rotate(90deg);margin:0 0 0 8px}
+.media-line.slide-next .ml-label,.media-line.slide-next .ml-title,.media-line.slide-next .ml-meta{animation:ml-in-next 320ms var(--ease) both}
+.media-line.slide-prev .ml-label,.media-line.slide-prev .ml-title,.media-line.slide-prev .ml-meta{animation:ml-in-prev 320ms var(--ease) both}
+@keyframes ml-in-next{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes ml-in-prev{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+.media-line.is-focus{outline:none}
+.media-line.is-focus .ml-title{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:10px}
 /* Dim (Settings > Background > Dim). */
 .dim-layer{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#000;opacity:0;pointer-events:none;transition:opacity 600ms linear}
 /* Clock screensaver: black, a large clock that shifts a little each minute (transform only). */

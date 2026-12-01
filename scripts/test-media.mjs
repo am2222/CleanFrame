@@ -160,13 +160,27 @@ const seerrBase = {
 };
 const movies = n => [200, { results: Array.from({ length: n }, (_, i) => ({ id: 100 + i, mediaType: 'movie', title: 'Film ' + i, releaseDate: '2024-06-26', voteAverage: 6.417 })) }];
 const shows = n => [200, { results: Array.from({ length: n }, (_, i) => ({ id: 200 + i, mediaType: 'tv', name: 'Show ' + i, firstAirDate: '2023-01-02', voteAverage: 8.25, mediaInfo: { status: 5 } })) }];
-const peek = (h, id, name) => new Promise(resolve => h.media.peek(id, name, resolve));
+const peekAll = (h, id, name) => new Promise(resolve => h.media.peek(id, name, resolve));
+const peek = async (h, id, name) => { const list = await peekAll(h, id, name); return list ? list[0] : null; };
+const cachedOne = (h, id) => { const list = h.media.cached(id); return list ? list[0] : null; };
 
 test('Moonfin shows what you were watching first', async () => {
-  const h = harness({ 'GET /Users/u1/Items/Resume': [200, { Items: [{ Id: 'e4', Type: 'Episode', SeriesName: 'Severance', Name: 'Hello, Ms. Cobel', ParentIndexNumber: 2, IndexNumber: 4 }] }] }, both);
+  const h = harness({ 'GET /Users/u1/Items/Resume': [200, { Items: [{ Id: 'e4', ServerId: 's1', Type: 'Episode', SeriesName: 'Severance', Name: 'Hello, Ms. Cobel', ParentIndexNumber: 2, IndexNumber: 4 }] }] }, both);
   const item = await peek(h, 'moonfin', 'Moonfin');
-  assert.deepEqual({ ...item, open: { ...item.open } }, { src: 'jellyfin', label: 'Continue watching', title: 'Severance', meta: 'S2 E4 · Hello, Ms. Cobel', open: { jellyfinId: 'e4', available: true } });
-  assert.match(h.calls[0].url, /\/Users\/u1\/Items\/Resume\?Limit=1&MediaTypes=Video/);
+  assert.deepEqual({ ...item, open: { ...item.open } }, { src: 'jellyfin', label: 'Continue watching', title: 'Severance', meta: 'S2 E4 · Hello, Ms. Cobel', open: { jellyfinId: 'e4', serverId: 's1', type: 'episode', available: true } });
+  assert.match(h.calls[0].url, /\/Users\/u1\/Items\/Resume\?Limit=4&MediaTypes=Video/);
+});
+
+test('Moonfin rotates through what you were watching, what is next and what is new', async () => {
+  const ep = (id, series) => ({ Id: id, Type: 'Episode', SeriesName: series, Name: 'Ep', ParentIndexNumber: 1, IndexNumber: 1 });
+  const h = harness({
+    'GET /Users/u1/Items/Resume': [200, { Items: [ep('e1', 'Severance'), { Id: 'm9', Type: 'Movie', Name: 'Heat', ProductionYear: 1995 }] }],
+    'GET /Shows/NextUp': [200, { Items: [ep('e1', 'Severance'), ep('e2', 'Andor')] }],
+    'GET /Users/u1/Items/Latest': [200, [{ Id: 's3', Type: 'Series', Name: 'Shogun', ProductionYear: 2024 }, { Id: 'm1', Type: 'Movie', Name: 'Dune: Part Two', ProductionYear: 2024 }]]
+  }, both);
+  const list = await peekAll(h, 'moonfin', 'Moonfin');
+  assert.deepEqual(Array.from(list, i => i.label + ': ' + i.title), ['Continue watching: Severance', 'Continue watching: Heat', 'Next up: Andor', 'New in your library: Shogun', 'New in your library: Dune: Part Two']);
+  assert.deepEqual(Array.from(list, i => i.open.type), ['episode', 'movie', 'episode', 'series', 'movie']);
 });
 
 test('Moonfin falls back to Next up, then to the newest in the library', async () => {
@@ -187,6 +201,18 @@ test('a streaming app shows one of its popular titles from Seerr', async () => {
   assert.match(item.meta, /^★ (6\.4 · 2024 · Film|8\.3 · 2023 · Series)$/);
   assert.equal(item.open.available, item.open.mediaType === 'tv');
   assert.ok(item.open.tmdbId >= 100);
+  const list = await peekAll(h, 'netflix', 'Netflix');
+  assert.equal(list.length, 10, 'five films and five series to rotate through');
+  assert.equal(new Set(list.map(i => i.title)).size, 10);
+});
+
+test('a popular title already in your library opens in Moonfin', async () => {
+  const owned = [200, { results: [{ id: 5, mediaType: 'movie', title: 'The Hunchback', releaseDate: '2025-01-01', mediaInfo: { status: 5, jellyfinMediaId: 'abc123' } }] }];
+  const h = harness({ ...seerrBase, 'GET /api/v1/discover/movies': owned, 'GET /api/v1/discover/tv': [200, { results: [] }] }, both);
+  const item = await peek(h, 'netflix', 'Netflix');
+  assert.equal(item.open.available, true);
+  assert.equal(item.open.jellyfinId, 'abc123');
+  assert.equal(item.open.type, 'movie');
 });
 
 test('provider names match the dock names', async () => {
@@ -201,15 +227,16 @@ test('other apps show what is trending', async () => {
   const h = harness({ ...seerrBase, 'GET /api/v1/discover/trending': movies(5) }, both);
   const item = await peek(h, 'stremio', 'Stremio');
   assert.equal(item.label, 'Trending');
+  assert.equal((await peekAll(h, 'stremio', 'Stremio')).length, 5);
 });
 
-test('the pick is stable for a day, cached, and changes with the date', async () => {
+test('the list is stable for a day, cached, and changes with the date', async () => {
   const h = harness({ ...seerrBase, 'GET /api/v1/discover/movies': movies(10), 'GET /api/v1/discover/tv': shows(10) }, both);
   const first = await peek(h, 'netflix', 'Netflix');
   const calls = h.calls.length;
   assert.equal((await peek(h, 'netflix', 'Netflix')).title, first.title);
   assert.equal(h.calls.length, calls, 'second look the same day makes no request');
-  assert.equal(h.media.cached('netflix').title, first.title);
+  assert.equal(cachedOne(h, 'netflix').title, first.title);
   await h.advance(86400000);
   assert.equal(h.media.cached('netflix'), null, 'yesterday is not shown as today');
   await peek(h, 'netflix', 'Netflix');
@@ -217,7 +244,7 @@ test('the pick is stable for a day, cached, and changes with the date', async ()
 });
 
 test('a cache dated in the future is ignored', async () => {
-  const stored = { ...both, 'cf.media.peek.v1': JSON.stringify({ date: '2099-1-1', items: { netflix: { src: 'seerr', label: 'x', title: 'Old', meta: '' } } }) };
+  const stored = { ...both, 'cf.media.peek.v2': JSON.stringify({ date: '2099-1-1', items: { netflix: [{ src: 'seerr', label: 'x', title: 'Old', meta: '' }] } }) };
   const h = harness({ ...seerrBase, 'GET /api/v1/discover/trending': movies(1) }, stored);
   assert.equal(h.media.cached('netflix'), null);
 });
@@ -305,6 +332,14 @@ test('a title already requested counts as requested', async () => {
   const { err, info } = await req(h, { title: 'Dune', open: { tmdbId: 1, mediaType: 'movie' } });
   assert.equal(err, null);
   assert.equal(info.already, true);
+});
+
+test('a requested title stays marked in every cached list', async () => {
+  const h = harness({ ...seerrBase, 'GET /api/v1/discover/movies': movies(3), 'GET /api/v1/discover/tv': shows(0), 'GET /api/v1/discover/trending': movies(3), 'POST /api/v1/request': [201, { id: 9 }] }, both);
+  const item = await peek(h, 'netflix', 'Netflix');
+  await peek(h, 'stremio', 'Stremio');
+  await req(h, item);
+  for (const app of ['netflix', 'stremio']) assert.equal(h.media.cached(app).find(i => i.open.tmdbId === item.open.tmdbId).open.requested, true, app);
 });
 
 test('without Seerr nothing is requested', async () => {
