@@ -49,6 +49,19 @@
     window.CleanFrameMedia.backdrops(function (list) { if (addLibrary(list)) render(); });
   }
   if (window.CleanFrameMedia) { addLibrary(window.CleanFrameMedia.backdropsCached()); setTimeout(refreshLibrary, 4000); }
+  // Signed out of Jellyfin (or moved to another server): its backdrops leave Ambient now, not at the next start.
+  // Dropped photos stay findable (never offered) so the one still on screen draws until it is replaced.
+  var RETIRED = [];
+  function dropLibrary() {
+    var before = AMBIENT.length, i, p, c;
+    for (i = AMBIENT.length - 1; i >= 0; i--) if (AMBIENT[i].library === 'jellyfin') RETIRED.push(AMBIENT.splice(i, 1)[0]);
+    if (AMBIENT.length === before) return;
+    if (S.c.ambientLib === 'jellyfin') { c = next(S.c.home.slice(), S.c.recent.slice()); c.ambientLib = 'all'; write(c, 'Ambient library'); }
+    if (!ambientOn() && S.c.bg === 'ambient') { setLook({ bg: 'photo', wall: photoWall().id }); return; }
+    p = pool();
+    if (S.c.bg === 'ambient' && indexIn(p, S.c.wall) < 0) setLook({ wall: p[Math.floor(Math.random() * p.length)].id });
+    else render();
+  }
   // Menu background on Ambient: plain dark, the photo's accent colour, or a blurred copy of it.
   var MENU_BGS = ['plain', 'accent', 'blur'];
   // Dim (a dark layer over Home, never over Settings or other apps) and the screensaver style.
@@ -62,6 +75,8 @@
     Object.keys(seen).forEach(function (id) { out.push({ id: id, name: AMBIENT_LIB_NAMES[id] || id }); });
     return out;
   }
+  // Signed in, your library may simply not have arrived yet; its saved choice is kept (the pool falls back to all meanwhile).
+  function jellyfinSignedIn() { var M = window.CleanFrameMedia; return !!M && M.state().jellyfin === 'signed-in'; }
   function libName(id) { return id === 'all' ? 'All' : (AMBIENT_LIB_NAMES[id] || id); }
   function ambientPool(lib) {
     var only = (!lib || lib === 'all') ? AMBIENT : AMBIENT.filter(function (w) { return w.library === lib; });
@@ -144,7 +159,7 @@
 
   /* ---------- Helpers ---------- */
   function app(id) { for (var i = 0; i < APPS.length; i++) if (APPS[i].id === id) return APPS[i]; return null; }
-  function wall(id) { var i; for (i = 0; i < WALLS.length; i++) if (WALLS[i].id === id) return WALLS[i]; for (i = 0; i < AMBIENT.length; i++) if (AMBIENT[i].id === id) return AMBIENT[i]; return null; }
+  function wall(id) { var i; for (i = 0; i < WALLS.length; i++) if (WALLS[i].id === id) return WALLS[i]; for (i = 0; i < AMBIENT.length; i++) if (AMBIENT[i].id === id) return AMBIENT[i]; for (i = 0; i < RETIRED.length; i++) if (RETIRED[i].id === id) return RETIRED[i]; return null; }
   function wallThumb(id) { var w = wall(id); return w && w.remote ? (w.thumb || w.src) : WP + id + '-thumb.jpg'; }
   function indexIn(p, id) { for (var i = 0; i < p.length; i++) if (p[i].id === id) return i; return -1; }
   function wallIndex(id) { return Math.max(0, indexIn(pool(), id)); }
@@ -403,7 +418,7 @@
       font: pick(modern.font, LOOK_VALUES.font, 'manrope'), wall: wall(modern.wall || s.wallpaper) ? modern.wall || s.wallpaper : WALLS[0].id,
       home: h, recent: recent, lastApp: h.indexOf(s.lastApp) >= 0 ? s.lastApp : h[0],
       mode: pick(s.mode, MODES.map(function (m) { return m.id; }), 'fixed'),
-      ambientLib: pick(s.ambientLib || modern.ambientLib, ['all'].concat(ambientLibs().map(function (l) { return l.id; })), 'all'),
+      ambientLib: pick(s.ambientLib || modern.ambientLib, ['all'].concat(ambientLibs().map(function (l) { return l.id; }), jellyfinSignedIn() ? ['jellyfin'] : []), 'all'),
       menuBg: pick(s.menuBg, MENU_BGS, 'blur'),
       dim: pick(s.dim, DIMS, 'off'), saver: pick(s.saver, SAVERS, 'aerial')
     };
@@ -1347,6 +1362,7 @@
   }
   function render() {
     if (isPhotoBg()) lastWall[S.c.bg] = S.c.wall;   // remember the wallpaper per photo-like mode
+    syncZeroKey();
     var t = top(), sheet = !!V[t.id].sheet, shown = wall(S.shown ? S.shown.wall : S.c.wall), palette = ADAPTIVE_INK[shown.id];
     var adaptive = applyAdaptiveInk(palette), tr = adaptive && palette.tr ? palette.tr.pol : shown.ut.tr, br = adaptive && palette.br ? palette.br.pol : shown.ut.br;
     var menuBg = applyMenuGlass(shown);
@@ -2329,7 +2345,7 @@
       askText(kind === 'jellyfin' ? 'Jellyfin server address' : 'Seerr server address', M.server(kind) || 'http://', function (value) {
         if (value === null) return;
         mediaUi[msg] = 'Checking…'; redraw();
-        M.setServer(kind, value, function (err) { mediaUi[msg] = err ? UNREACHABLE : ''; mediaUi.code = ''; redraw(); });
+        M.setServer(kind, value, function (err) { mediaUi[msg] = err ? UNREACHABLE : ''; mediaUi.code = ''; if (!jellyfinSignedIn()) dropLibrary(); redraw(); });
       });
     } else if (action === 'media.jfSignIn') {
       mediaUi.jfMsg = ''; mediaUi.code = '';
@@ -2343,7 +2359,7 @@
         mediaUi.seerrMsg = 'Checking…'; redraw();
         M.setSeerrKey(value, function (err) { mediaUi.seerrMsg = err ? 'That key wasn’t accepted.' : ''; redraw(); });
       });
-    } else if (action === 'media.jfSignOut') M.signOut('jellyfin');
+    } else if (action === 'media.jfSignOut') { M.signOut('jellyfin'); dropLibrary(); }
     else if (action === 'media.seerrSignOut') M.signOut('seerr');
   }
 
@@ -2397,7 +2413,13 @@
     fps.zeros.push(now);
     if (fps.zeros.length >= 5) { fps.zeros = []; QA.fps(!fps.on); }
   }
-  try { window.tizen.tvinputdevice.registerKey('0'); } catch (e) { /* browser preview */ }
+  // The 0 key is taken from the TV only while Settings is open; everywhere else it stays the TV's.
+  var zeroTaken = false;
+  function syncZeroKey() {
+    var want = top().id === 'settings' && !screensaver && !document.hidden;
+    if (want === zeroTaken) return;
+    try { window.tizen.tvinputdevice[want ? 'registerKey' : 'unregisterKey']('0'); zeroTaken = want; } catch (e) { /* browser preview */ }
+  }
 
   document.addEventListener('keydown', function (ev) {
     var code = ev.keyCode, k = KEYS[code];
@@ -2421,8 +2443,8 @@
   document.addEventListener('visibilitychange', function () {
     heldKeys = {};
     if (document.hidden) { FrameDevice.cancelSource(); pauseRotation(); clearTimeout(clockTimer); stopScreensaver(); stopQuickConnect(); }
-    else if (libraryWaiting) refreshLibrary();
     else {
+      if (libraryWaiting) refreshLibrary();
       release();
       armIdle();
       if (isPhotoBg() && !S.pending && !S.previewBundle && (!committedBundle || S.bundleKey !== bundleKey(S.c))) setLook({}, { transient: true, startup: true });

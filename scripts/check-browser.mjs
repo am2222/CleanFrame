@@ -76,8 +76,9 @@ function installHarness({ seed, legacy, mock, catalog, minuteMs, catalogFailure,
   if (rejectDecode) HTMLImageElement.prototype.decode = function () { return Promise.reject(new DOMException('Synthetic decode rejection')); };
   if (noFontAPI) Object.defineProperty(document, 'fonts', { configurable: true, value: undefined });
   if (!mock) return;
-  window.__tv = { catalog, catalogFailure: !!catalogFailure, launchFailure: false, holdCatalog: false, pending: [], calls: [], catalogCalls: 0 };
+  window.__tv = { catalog, catalogFailure: !!catalogFailure, launchFailure: false, holdCatalog: false, pending: [], calls: [], catalogCalls: 0, keys: [] };
   window.tizen = {
+    tvinputdevice: { registerKey(k) { window.__tv.keys.push('+' + k); }, unregisterKey(k) { window.__tv.keys.push('-' + k); } },
     ApplicationControlData: function (key, value) { this.key = key; this.value = value; },
     ApplicationControl: function (operation, uri, mime, category, data) { Object.assign(this, { operation, uri, mime, category, data }); },
     application: {
@@ -601,7 +602,11 @@ try {
     const before = (await state()).look; await current.reload(); await ready(); check('Appearance survives reload', same((await state()).look, before));
   });
   await run('Frame-rate overlay', async () => {
-    await page(); await scene('settings');
+    await page();
+    const taken = () => current.evaluate(() => { const k = __tv.keys.filter(x => /0$/.test(x)); return k.length > 0 && k[k.length - 1] === '+0'; });
+    check('Home leaves the 0 key to the TV', !(await taken()), await current.evaluate(() => __tv.keys));
+    await scene('settings');
+    check('Settings takes the 0 key for the overlay', await taken(), await current.evaluate(() => __tv.keys));
     check('QA exposes the frame-rate switch', await current.evaluate(() => typeof ShoreQA.fps === 'function'));
     for (let i = 0; i < 5; i++) await current.keyboard.press('Digit0');
     const overlay = current.locator('#fpsOverlay');
@@ -612,6 +617,7 @@ try {
     check('Five more presses hide it', !(await overlay.isVisible()));
     await nav('back'); for (let i = 0; i < 5; i++) await current.keyboard.press('Digit0');
     check('Presses of 0 away from Settings do nothing', !(await overlay.isVisible()));
+    check('Leaving Settings gives the 0 key back', !(await taken()), await current.evaluate(() => __tv.keys));
   });
   await run('Media sign-in', async () => {
     let polls = 0;
@@ -724,9 +730,37 @@ try {
     check('The backdrop is captioned with its title', /^Film \d · 2020 · Film$/.test(await cap.textContent()), await cap.textContent());
     const box = await cap.evaluate(e => { const b = e.getBoundingClientRect(), s = document.getElementById('stage').getBoundingClientRect(); return { right: (s.right - b.right) * 1920 / s.width, bottom: (s.bottom - b.bottom) * 1920 / s.width }; });
     check('The caption sits bottom-right, clear of the dock', Math.abs(box.right - 140) < 2 && box.bottom >= 30 && box.bottom <= 60, box);
+    await scene('settings'); await act('settings.group.media'); await act('media.jfSignOut');
+    await current.waitForFunction(() => !ShoreQA.state().pending && !/^jf-/.test(ShoreQA.state().shown.wall), null, { timeout: 8000 });
+    check('Signing out moves off your backdrops at once', !/^jf-/.test((await state()).shown.wall), (await state()).shown);
+    check('Signing out sets the library back to All', (await stored()).ambientLib === 'all', (await stored()).ambientLib);
+    await group('background'); await act('background.library');
+    check('Signing out stops offering Your library', !(await call('actions')).includes('choice.lib.jellyfin'), await call('actions'));
     await closePage();
     await page({}, seed(false));
     check('Signed out, Library is not offered', !(await current.evaluate(() => ShoreQA.state())).shown.wall.startsWith('jf-'));
+    await closePage();
+    await page({ seed: { version: 2, look: { bg: 'ambient' }, ambientLib: 'jellyfin', dock: [] } }, async p => {
+      await p.addInitScript(() => {
+        localStorage.setItem('cf.media.v1', JSON.stringify({ jf: { url: 'http://jf.test:8096', token: 't', userId: 'u1', deviceId: 'd' }, seerr: {} }));
+        localStorage.removeItem('cf.media.backdrops.v1');
+      });
+      await p.route(/^http:\/\/jf\.test/, route => route.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*' }, body: '' }));
+    });
+    current.__expectedFailures.push('jf.test');
+    check('Signed in, a library choice survives a start before its photos arrive', (await stored()).ambientLib === 'jellyfin', (await stored()).ambientLib);
+  });
+  await run('Returning while the library waits', async () => {
+    await page({ initiallyHidden: true }, p => p.addInitScript(() => {
+      localStorage.setItem('cf.media.v1', JSON.stringify({ jf: { url: 'http://jf.test:8096', token: 't', userId: 'u1', deviceId: 'd' }, seerr: {} }));
+      window.__updateChecks = 0;
+      Object.defineProperty(window, 'CleanFrameUpdater', { configurable: true, get: () => ({ checkNow() { window.__updateChecks++; } }), set() {} });
+    }));
+    await current.route(/^http:\/\/jf\.test/, route => route.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*' }, body: '' }));
+    current.__expectedFailures.push('jf.test');
+    await current.waitForTimeout(4500);   // the library refresh comes due while hidden, so it waits
+    await current.evaluate(() => window.__setHidden(false));
+    check('Coming back still does the usual return work', await current.evaluate(() => window.__updateChecks) === 1, await current.evaluate(() => window.__updateChecks));
   });
   await run('Ambient art', async () => {
     const jpg = readFileSync(root + 'app/assets/wallpapers/alpine-thumb.jpg');
