@@ -7,8 +7,9 @@ name: Pages
 # The same deploy publishes the Apps2Samsung independent-repository manifest
 # (repository.json.signed + repository.pem) next to the app, so Apps2Samsung's
 # "Your sources" shows CleanFrame's real version, icon and screenshot. That manifest
-# must be re-signed at least every 7 days, so this also runs on a daily schedule and
-# whenever a release is published.
+# must be re-signed at least every 7 days, so this also runs on a daily schedule.
+# release-please.yml starts it after attaching a release's .wgt (its releases are
+# made with GITHUB_TOKEN, so the release trigger below does not fire for them).
 on:
   push:
     branches: [main]
