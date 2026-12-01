@@ -46,6 +46,21 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
    halo is enough to keep them legible over a bright photo. */
 .is-ambient .ut-dim{display:none}
 .is-ambient .quiet-utils .u{text-shadow:0 1px 2px rgba(0,0,0,.5)}
+/* An uncontrolled bright photo can wash the quiet controls out, so on Ambient each one sits
+   on its own dark pill and keeps light ink (adaptive dark ink would vanish on the pill). */
+.is-ambient .quiet-utils.quiet-utils{--u-ink:#f6f1e7;--u-rest:.92;--u-peer:.82;--u-under:rgba(14,10,6,.38);--u-shadow:none}
+.is-ambient .quiet-utils .u{padding:0 24px 0 20px;border-radius:32px;background:rgba(8,11,16,.46)}
+.is-ambient .quiet-utils .u.is-focus{background:rgba(8,11,16,.64)}
+.is-ambient.l-dock .quiet-utils .u+.u{margin-left:14px}
+.is-ambient.l-list .quiet-utils .u+.u{margin-top:14px}
+.is-ambient .quiet-utils .u.is-idle{opacity:.72}
+/* Ambient menu background (Settings > Background > Menu background). */
+.sheet-glass{position:absolute;left:0;top:0;width:1920px;height:1080px;display:none}
+.is-ambient.mb-blur .sheet{background:var(--mb-deep)}
+.is-ambient.mb-blur .sheet-glass.is-ready{display:block}
+.is-ambient.mb-blur .sheet-veil{background:var(--mb-veil)}
+.is-ambient.mb-accent .sheet{background:radial-gradient(ellipse 1300px 900px at 88% 8%,var(--mb-glow),transparent),linear-gradient(160deg,var(--mb-mid),var(--mb-deep) 70%)}
+.is-ambient.mb-accent .sheet-veil{display:none}
 .is-ambient .clock{text-shadow:0 1px 2px rgba(0,0,0,.45)}
 .is-sheet .home,.is-sheet .bg{visibility:hidden}
 

@@ -17,6 +17,7 @@ Needs network; not run in CI.
 import json
 import re
 import struct
+import subprocess
 import sys
 import urllib.parse
 import urllib.request
@@ -174,6 +175,8 @@ def main():
     for e in pool:
         libs[e['library']] = libs.get(e['library'], 0) + 1
     print('Wrote %d photos to %s (%s)' % (len(pool), OUT, ', '.join('%s=%d' % (k, v) for k, v in libs.items())))
+    # Menu backgrounds (blurred glass + accent colour) are computed offline from tiny copies.
+    subprocess.run([sys.executable, str(ROOT / 'scripts' / 'ambient-glass.py')], check=True)
 
 
 if __name__ == '__main__':

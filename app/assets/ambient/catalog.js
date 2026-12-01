@@ -12,7 +12,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-A0tXm8gjfMU/U08VDMRGtuI/AAAAAAAAvrI/IQEscTGZyJY/s48-w48-h27-c/IMG_0293%2Bhe.jpg",
+    "accent": "#87825f"
   },
   {
     "id": "amb-dsc-0660",
@@ -26,7 +28,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-wkrGBuk0DoA/Us9JnUoXnTI/AAAAAAAAkTA/yDQexzLKhKY/s48-w48-h27-c/DSC_0660.JPG",
+    "accent": "#60578f"
   },
   {
     "id": "amb-071227-4144-ptlomareef",
@@ -40,7 +44,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-1xZqgaRDIec/Tg1dMJq1vBI/AAAAAAAAALc/7m0Tpv2htVc/s48-w48-h27-c/071227-4144-PtLomaReef.jpg",
+    "accent": "#87675e"
   },
   {
     "id": "amb-976865336-a-view-of-queenstown",
@@ -54,7 +60,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-36YdSRh6q9w/TgtZEChvrkI/AAAAAAAJA0M/zVvIUAdwQ3Q/s48-w48-h27-c/976865336_a%2Bview%2Bof%2Bqueenstown.jpg",
+    "accent": "#657581"
   },
   {
     "id": "amb-ggb-marshallbeach-lightsky",
@@ -68,7 +76,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/--L7AhWZit78/TysVss3ThoI/AAAAAAAARho/n2ToQ-2Kw7g/s48-w48-h27-c/GGB-MarshallBeach-lightSky.jpg",
+    "accent": "#46629f"
   },
   {
     "id": "amb-dsc01079-281-29",
@@ -82,7 +92,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-ePzy0PYNkjY/ToE9F9iPxKI/AAAAAAAAsWg/o7LkkqWEs2o/s48-w48-h27-c/DSC01079%2B%25281%2529.JPG",
+    "accent": "#816565"
   },
   {
     "id": "amb-dsc-8492-hdr-edit",
@@ -96,7 +108,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-pnosgcd6G2c/UbheNBeniVI/AAAAAAAAWp0/hSEX3IwAgyI/s48-w48-h27-c/DSC_8492_HDR-Edit.JPG",
+    "accent": "#8e7857"
   },
   {
     "id": "amb-02202012-04",
@@ -110,7 +124,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-El8tXEJMqm4/UOD9tk8_rkI/AAAAAAAAkM0/sZP34rwkVsQ/s48-w48-h27-c/02202012-04.jpg",
+    "accent": "#b2343b"
   },
   {
     "id": "amb-20100530-120257-0273-edit-2",
@@ -124,7 +140,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-EpsKJMBxb6I/TBpXudG4_PI/AAAAAAABEHk/_knVZZOptTY/s48-w48-h27-c/20100530_120257_0273-Edit-2.jpg",
+    "accent": "#b27f34"
   },
   {
     "id": "amb-lines",
@@ -138,7 +156,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-Ot1wFdQdaqw/UBSl7ewGOkI/AAAAAAAAPd4/3tUkrKTWDgM/s48-w48-h27-c/Lines.jpg",
+    "accent": "#65816f"
   },
   {
     "id": "amb-dunesedge",
@@ -152,7 +172,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-WbNq4f1kE7Y/Tu9tVtXGCYI/AAAAAAABFWY/N9NL1MKUt4A/s48-w48-h27-c/DunesEdge.jpg",
+    "accent": "#816565"
   },
   {
     "id": "amb-dsc-2857",
@@ -166,7 +188,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-YPiBdTDD5Vo/UpExbztAgWI/AAAAAAAAFg8/8n5CyP4w8Ps/s48-w48-h27-c/DSC_2857.jpg",
+    "accent": "#817e65"
   },
   {
     "id": "amb-dsc-0513-edited",
@@ -180,7 +204,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-CY6T5q8rqmA/UZWyvmYhLYI/AAAAAAAAAw4/Pi0Uy3nq19I/s48-w48-h27-c/DSC_0513-edited.jpeg",
+    "accent": "#3c7eaa"
   },
   {
     "id": "amb-dandelion",
@@ -194,7 +220,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-ExqBtlpobeE/T-aKZZzVcKI/AAAAAAABhl4/jrErtktlcuA/s48-w48-h27-c/Dandelion_.jpg",
+    "accent": "#7b964f"
   },
   {
     "id": "amb-rodeobeach-firespinning-2",
@@ -208,7 +236,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-teMxOetSsy0/TwNDboHbM0I/AAAAAAABFao/F9yQHylkRdo/s48-w48-h27-c/RodeoBeach-firespinning-2.jpg",
+    "accent": "#8a605c"
   },
   {
     "id": "amb-20140204-iceland-0234-5-6-32bit",
@@ -222,7 +252,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-rF8zodn1xAI/U_yjoZyDgcI/AAAAAAAB-38/U62D7hi4-NU/s48-w48-h27-c/20140204_Iceland_0234_5_6_32bit.jpg",
+    "accent": "#948152"
   },
   {
     "id": "amb-dsc-6887-edit-edit",
@@ -236,7 +268,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-KiRwrTTHEWk/UdFoWqh2bFI/AAAAAAAAXhA/6PIDVYH9nFY/s48-w48-h27-c/DSC_6887-Edit-Edit.JPG",
+    "accent": "#3477b2"
   },
   {
     "id": "amb-sealrocks-sunset-beach-rock",
@@ -250,7 +284,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-6_QxmRRnJO8/TwjqsB2kshI/AAAAAAABFZw/__-irT00R2k/s48-w48-h27-c/SealRocks-sunset-beach-rock.jpg",
+    "accent": "#955650"
   },
   {
     "id": "amb-dsc-7112",
@@ -264,7 +300,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-HWAadtEQKQE/UtTyRxs2u4I/AAAAAAAAOhk/Y3jT0QJtdhQ/s48-w48-h27-c/DSC_7112.jpg",
+    "accent": "#99814c"
   },
   {
     "id": "amb-invitation",
@@ -278,7 +316,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-5NKrifl_xpo/UUxwAqoj7nI/AAAAAAAAwGk/82Dkiz_sEaw/s48-w48-h27-c/Invitation.jpg",
+    "accent": "#5c738a"
   },
   {
     "id": "amb-dx-7114-edit-recovered",
@@ -292,7 +332,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-W5qc4LH_lpo/U_yjzHjSpzI/AAAAAAAB-7E/8MQAw4fsEJc/s48-w48-h27-c/_DX_7114-Edit-Recovered.jpg",
+    "accent": "#566990"
   },
   {
     "id": "amb-imgp8993",
@@ -306,7 +348,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-sy3wa9ofb38/UQtPlF6YOQI/AAAAAAAAfXc/9uYpeM68vOc/s48-w48-h27-c/IMGP8993.jpg",
+    "accent": "#b26434"
   },
   {
     "id": "amb-dsc-4194",
@@ -320,7 +364,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-cFySK9YoOOI/SwTDSXWTa2I/AAAAAAABNnY/1VFL3dYXkgA/s48-w48-h27-c/dsc_4194.jpg",
+    "accent": "#b26934"
   },
   {
     "id": "amb-panthercreek-7509-edit",
@@ -334,7 +380,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-JoKkOqJLegk/T7KQORntaBI/AAAAAAABjLg/FbmDYu5k3DY/s48-w48-h27-c/panthercreek_7509-Edit.jpg",
+    "accent": "#81657a"
   },
   {
     "id": "amb-dsc-6464",
@@ -348,7 +396,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-RYt_J-BlGJs/UmBWyVrQZII/AAAAAAAAFAA/9Y9zqjdXQeU/s48-w48-h27-c/DSC_6464.jpg",
+    "accent": "#7b5c8a"
   },
   {
     "id": "amb-080820-5209-makenall",
@@ -362,7 +412,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-6IrulujJPwU/Tg1d_n1nptI/AAAAAAAAAMc/O4OAV6udX8Y/s48-w48-h27-c/080820-5209-MakenaLL.jpg",
+    "accent": "#8e7258"
   },
   {
     "id": "amb-dsc-5300",
@@ -376,7 +428,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-cn-CS-vxFn4/UtTvqLzjmrI/AAAAAAAAX3Y/OdfK9XhRGeE/s48-w48-h27-c/DSC_5300.jpg",
+    "accent": "#3450b2"
   },
   {
     "id": "amb-080327-4706-joshuatreeoasis",
@@ -390,7 +444,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-mwobIYTjtko/Tg1dd90GDjI/AAAAAAAAAL0/M_NjYSMqoG0/s48-w48-h27-c/080327-4706-JoshuaTreeOasis.jpg",
+    "accent": "#65817d"
   },
   {
     "id": "amb-dsc-0537-edit-edit-edit-edit-edit-edit",
@@ -404,7 +460,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-HfCYnCbpqww/Us1HNtNz00I/AAAAAAAAkFE/UJChD7bbmm0/s48-w48-h27-c/DSC_0537-Edit-Edit-Edit-Edit-Edit-Edit.JPG",
+    "accent": "#507095"
   },
   {
     "id": "amb-tetonshwabacher",
@@ -418,7 +476,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-gi8-azW5hAQ/UGdSQqk9G_I/AAAAAAAAJto/inIHRwOCy3c/s48-w48-h27-c/TetonShwabacher.jpg",
+    "accent": "#658173"
   },
   {
     "id": "amb-pvk-5178",
@@ -432,7 +492,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-zAuJ1AZC34Y/TrsJH22VV5I/AAAAAAAAEvc/EzBqDb6tQRE/s48-w48-h27-c/PVK_5178.jpg",
+    "accent": "#b28634"
   },
   {
     "id": "amb-img-3824-pe",
@@ -446,7 +508,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-QgFnhS9tfuI/U0tzKPZox-I/AAAAAAAAvhg/EjRaa8ETaYM/s48-w48-h27-c/IMG_3824%2Bpe.jpg",
+    "accent": "#718165"
   },
   {
     "id": "amb-101016-4858-graywhalegran1",
@@ -460,7 +524,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-gb7vG0Z6jrU/Tg1gas5e87I/AAAAAAAAAPY/4zsNQt6LotI/s48-w48-h27-c/101016-4858-GrayWhaleGran1.jpg",
+    "accent": "#9a724c"
   },
   {
     "id": "amb-dsc-4393",
@@ -474,7 +540,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-RtJjOCkuYL8/UtTvDO3sraI/AAAAAAAAX3c/VVVtMV1yPW0/s48-w48-h27-c/DSC_4393.jpg",
+    "accent": "#b2ad34"
   },
   {
     "id": "amb-trey-ratcliff-road-to-paradise",
@@ -488,7 +556,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-2Lhxkz2EBz4/U0MlX7aExHI/AAAAAAAJXMc/Lh1kPpcrBi8/s48-w48-h27-c/trey-ratcliff-road-to-paradise.jpg",
+    "accent": "#65817d"
   },
   {
     "id": "amb-sunrise-in-sangam",
@@ -516,7 +586,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-r3D0LQrT3K4/Tg1bQhpX5hI/AAAAAAAAAIs/ONg4BWnADUM/s48-w48-h27-c/061012-1109-PigeonPEve.jpg",
+    "accent": "#a7663e"
   },
   {
     "id": "amb-motion",
@@ -530,7 +602,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-eYFfx8sHLZY/UBSl8KkdpRI/AAAAAAAAPeA/5sJreKxzLYc/s48-w48-h27-c/Motion.jpg",
+    "accent": "#956f51"
   },
   {
     "id": "amb-ggate-dawn-from-slacker-hill",
@@ -544,7 +618,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-GYfXywevB-4/UtTtugxGWlI/AAAAAAAAXpw/e5tyHYdIIK0/s48-w48-h27-c/GGate%2BDawn%2Bfrom%2BSlacker%2BHill.jpg",
+    "accent": "#81656e"
   },
   {
     "id": "amb-img-7006-edit",
@@ -558,7 +634,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-iqs_ihvxlzM/Ur0B20OjdgI/AAAAAAAAF7Y/yJ1rAuyEQjQ/s48-w48-h27-c/IMG_7006-Edit.jpg",
+    "accent": "#8b6e5b"
   },
   {
     "id": "amb-morainelake",
@@ -572,7 +650,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-YNlHO0F-y_U/UoazYeYqMvI/AAAAAAAAVqg/h8tLY6Zwktw/s48-w48-h27-c/MoraineLake.jpg",
+    "accent": "#428ea4"
   },
   {
     "id": "amb-12-11-12-original",
@@ -586,7 +666,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-qdhLu3VPZU8/Uqjrkz-1dzI/AAAAAAAAYTY/Is8QaEy3rZo/s48-w48-h27-c/12-11-12-original.jpg",
+    "accent": "#b25434"
   },
   {
     "id": "amb-20090411-132734",
@@ -600,7 +682,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-0EQ-4alz8RY/S9aXij2EEzI/AAAAAAABDQ8/SUAUmq9rm60/s48-w48-h27-c/20090411_132734_.jpg",
+    "accent": "#816565"
   },
   {
     "id": "amb-seattle-brianmatiash",
@@ -614,7 +698,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-BK4o8MjAzHY/T6vkuyTuQ7I/AAAAAAAIovQ/rWAnhK0bJqQ/s48-w48-h27-c/Seattle_BrianMatiash.jpg",
+    "accent": "#817665"
   },
   {
     "id": "amb-the-infinity-of-tokyo",
@@ -628,7 +714,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-vCWMbf5t3RI/U0MbNIFWMsI/AAAAAAAJA-w/hbek0tN8Oqk/s48-w48-h27-c/The%2BInfinity%2Bof%2BTokyo.jpg",
+    "accent": "#8c7759"
   },
   {
     "id": "amb-patricialake",
@@ -642,7 +730,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-oMSn89uorIA/UktkPI4oEVI/AAAAAAAAVqo/d_0ZasIPfnc/s48-w48-h27-c/PatriciaLake.jpg",
+    "accent": "#7a8165"
   },
   {
     "id": "amb-02212012-08",
@@ -656,7 +746,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-_ApXZ5TKn2Y/UOD9xbbz3OI/AAAAAAAAkNY/p6fXkvjZNY8/s48-w48-h27-c/02212012-08.jpg",
+    "accent": "#b23444"
   },
   {
     "id": "amb-landsends-le-sunset",
@@ -670,7 +762,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-aqN5sgbqggQ/T3sLvuIoTmI/AAAAAAABFlQ/jxR2IgWbFM4/s48-w48-h27-c/LandsEnds-le-sunset.jpg",
+    "accent": "#48699d"
   },
   {
     "id": "amb-approaching-yosemite",
@@ -684,7 +778,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-bEYj5hwZ1G8/U0MSbgTqo4I/AAAAAAAJF9c/ijCLJ4jvSuU/s48-w48-h27-c/Approaching%2BYosemite.jpg",
+    "accent": "#b26434"
   },
   {
     "id": "amb-rust",
@@ -698,7 +794,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-B7_iA_X9u6k/UBSl-nRhkxI/AAAAAAAAPeg/QCRwYky8OXM/s48-w48-h27-c/Rust.jpg",
+    "accent": "#817a65"
   },
   {
     "id": "amb-dsc-0853-edit-edit",
@@ -712,7 +810,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-3dXv-q-kMJg/Ute8DoCJgSI/AAAAAAAAlHI/A3PJNXvm8g4/s48-w48-h27-c/DSC_0853-Edit-Edit.JPG",
+    "accent": "#666581"
   },
   {
     "id": "amb-across-the-alaskan-fjords",
@@ -726,7 +826,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-h782AeqXwL4/U0MTcwzNuyI/AAAAAAAJBlg/B0ICHy6uj-I/s48-w48-h27-c/Across%2Bthe%2BAlaskan%2BFjords.jpg",
+    "accent": "#3488b2"
   },
   {
     "id": "amb-imgp0592",
@@ -740,7 +842,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-rOuBbaxoNAU/T-zOq9MmziI/AAAAAAAABdU/y24M7n3oj70/s48-w48-h27-c/IMGP0592.jpg",
+    "accent": "#5543a3"
   },
   {
     "id": "amb-071121-3891-montcitomorn",
@@ -754,7 +858,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-X5n9ak4dE1s/Tg1c8c9xvWI/AAAAAAAAALE/M9bf_hSgUHI/s48-w48-h27-c/071121-3891-MontcitoMorn.jpg",
+    "accent": "#a7763e"
   },
   {
     "id": "amb-dsc-8551",
@@ -768,7 +874,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-0QWWEWkAEkA/UTmo6qnkIgI/AAAAAAAAWsU/VIzT5UsUyh8/s48-w48-h27-c/DSC_8551.png",
+    "accent": "#a27543"
   },
   {
     "id": "amb-img-20130330-120430-edit",
@@ -782,7 +890,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-f1YF98XfEmY/UVmHsvQBxvI/AAAAAAAAT9g/0Uk7XjxUFCw/s48-w48-h27-c/IMG_20130330_120430-Edit.jpg",
+    "accent": "#979c4a"
   },
   {
     "id": "amb-sutrosunset-surf-burn",
@@ -796,7 +906,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-zcGhuTDGZ7Q/TvI44kbopOI/AAAAAAABFaY/677iL2Z8O8s/s48-w48-h27-c/SutroSunset-surf-burn.jpg",
+    "accent": "#a14545"
   },
   {
     "id": "amb-ens-macro-snow",
@@ -810,7 +922,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-JMRLCkgYWUI/UR0He_hKbyI/AAAAAAAAOyM/Fjml1QshbrU/s48-w48-h27-c/ENS-%2BMacro%2BSnow-.jpg",
+    "accent": "#704c99"
   },
   {
     "id": "amb-dsc-1351",
@@ -824,7 +938,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-DHg264B2vlg/Ul9y7zxl9iI/AAAAAAAAE6A/KNGHpq_cH1M/s48-w48-h27-c/DSC_1351.jpg",
+    "accent": "#507596"
   },
   {
     "id": "amb-img-7939-he",
@@ -838,7 +954,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-lA8lfuSjpBY/U0tzavr8B0I/AAAAAAAAvh8/YNJ4VVT6axk/s48-w48-h27-c/IMG_7939%2Bhe.jpg",
+    "accent": "#546b91"
   },
   {
     "id": "amb-071124-3917-bigsursky",
@@ -852,7 +970,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-vQXExn8x3Wo/Tg1dCJ3WSJI/AAAAAAAAALM/j6v5p4iMLDc/s48-w48-h27-c/071124-3917-BigSurSky.jpg",
+    "accent": "#88745d"
   },
   {
     "id": "amb-dsc01070-mosaic",
@@ -866,7 +986,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-nCN9lgyjKd0/UpBNC_yRLBI/AAAAAAAAD_s/xH5Pb5wEGH4/s48-w48-h27-c/DSC01070%2BMosaic.jpg",
+    "accent": "#875f7e"
   },
   {
     "id": "amb-img-1182-cr2",
@@ -880,7 +1002,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-2y17u99oVV8/TwyPAbOBPqI/AAAAAAAAF9w/EQOhIwGaHiA/s48-w48-h27-c/IMG_1182.CR2.jpg",
+    "accent": "#5a4c99"
   },
   {
     "id": "amb-the-grassy-roof",
@@ -894,7 +1018,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-Y_Bp6GUWfSE/U0Maxnb6OyI/AAAAAAAJA4U/a05iPi39_7c/s48-w48-h27-c/The%2BGrassy%2BRoof.jpg",
+    "accent": "#62836f"
   },
   {
     "id": "amb-seal-rocks-edit",
@@ -908,7 +1034,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-rQdS7R8LdHM/T1Jy2z5kZcI/AAAAAAABFZY/Cqb-Q9aWw2Q/s48-w48-h27-c/Seal%2BRocks-Edit.jpg",
+    "accent": "#817865"
   },
   {
     "id": "amb-mountainsplendor",
@@ -922,7 +1050,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-f6OToCJWRrg/UUsOySkJXoI/AAAAAAAATgk/DWwubrzxFPY/s48-w48-h27-c/MountainSplendor.jpg",
+    "accent": "#816578"
   },
   {
     "id": "amb-img-4460",
@@ -936,7 +1066,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-GQv4Q_NZKH8/UDZ1v6AEcSI/AAAAAAAA6ik/i90ZeH2jexc/s48-w48-h27-c/IMG_4460.jpg",
+    "accent": "#957251"
   },
   {
     "id": "amb-untitled-28101-of-207-29",
@@ -950,7 +1082,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-tw3AkYSVojM/U0MlwltSINI/AAAAAAAJBMA/7_5x_BUOOww/s48-w48-h27-c/untitled%2B%2528101%2Bof%2B207%2529.jpg",
+    "accent": "#b28934"
   },
   {
     "id": "amb-dsc-6674-edit-edit",
@@ -964,7 +1098,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-X3k5JeDbKW4/UZtfuMrJ49I/AAAAAAAAVpI/Qy3yA3weGXM/s48-w48-h27-c/DSC_6674-Edit-Edit.jpg",
+    "accent": "#b25834"
   },
   {
     "id": "amb-5-07-13-hodgeman-ks-lightning-supercell",
@@ -978,7 +1114,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-NE7B7ZtjC9M/UknSexY2-_I/AAAAAAAAN6g/od62b4KTS9U/s48-w48-h27-c/5-07-13-hodgeman-ks-lightning-supercell.png",
+    "accent": "#517095"
   },
   {
     "id": "amb-thamserku",
@@ -992,7 +1130,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-gvCvkN6ll9Y/UtRUq4mYc8I/AAAAAAAAGpo/RecztlhW01k/s48-w48-h27-c/Thamserku.jpg",
+    "accent": "#637782"
   },
   {
     "id": "amb-ohau-cliff-hawaii-trey-ratcliff",
@@ -1006,7 +1146,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-lKPOvxP_3hQ/U0MjW1IS8QI/AAAAAAAJBP4/qTn4pFXZq_8/s48-w48-h27-c/ohau-cliff-hawaii-trey-ratcliff.jpg",
+    "accent": "#849a4b"
   },
   {
     "id": "amb-7439storm2",
@@ -1020,7 +1162,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-PBAhFhrSEPM/Ugj3wyodrvI/AAAAAAAAIOs/Fo7lNmwWNu0/s48-w48-h27-c/7439storm2.jpg",
+    "accent": "#517095"
   },
   {
     "id": "amb-bondi-sml",
@@ -1034,7 +1178,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-OuaQJ-ktrms/TmH7HMco5NI/AAAAAAAADYk/CvmoywXR_ck/s48-w48-h27-c/bondi_sml.jpg",
+    "accent": "#3474b2"
   },
   {
     "id": "amb-trey-ratcliff-china-2011-a-great-wall-at-sunset",
@@ -1048,7 +1194,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-Bm8YwGRxgzI/U0MfR72bkDI/AAAAAAAJKHE/TKs1mWF8US4/s48-w48-h27-c/Trey%2BRatcliff%2B-%2BChina%2B2011%2B-%2BA%2BGreat%2BWall%2Bat%2BSunset.jpg",
+    "accent": "#b28334"
   },
   {
     "id": "amb-twilightrocks-sanmateocoast-2",
@@ -1062,7 +1210,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-WiGnP1yACq0/T2-Ib08jHdI/AAAAAAABFaw/uRs4YlY_qss/s48-w48-h27-c/TwilightRocks_SanMateoCoast-2.jpg",
+    "accent": "#8e5773"
   },
   {
     "id": "amb-the-farm-of-eden",
@@ -1076,7 +1226,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-To5JBx7eAO4/U0MaTRPOM4I/AAAAAAAJEWM/8Bgvm9uL6Do/s48-w48-h27-c/The%2BFarm%2Bof%2BEden.jpg",
+    "accent": "#918254"
   },
   {
     "id": "amb-8031438226-5713c1a86c-o",
@@ -1090,7 +1242,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-VeCrM9fKDYw/UkPR39wFICI/AAAAAAAALrQ/1VmRr7zq_N4/s48-w48-h27-c/8031438226_5713c1a86c_o.jpg",
+    "accent": "#4d7298"
   },
   {
     "id": "amb-061012-1078-pelicancove",
@@ -1104,7 +1258,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-Hn2QgYPEDxo/Tg1bUgAlTfI/AAAAAAAAAI0/R33ZpN3IaJ8/s48-w48-h27-c/061012-1078-PelicanCove.jpg",
+    "accent": "#8d7758"
   },
   {
     "id": "amb-dsc03916-green-leaf-texture",
@@ -1118,7 +1274,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-Lpppujp4Qb4/UpBTNYFdx7I/AAAAAAAAD_4/SCgq46wEvcU/s48-w48-h27-c/DSC03916%2BGreen%2BLeaf%2BTexture.jpg",
+    "accent": "#6cb234"
   },
   {
     "id": "amb-the-fickle-mistress",
@@ -1132,7 +1290,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-Z9mJn5vva2U/T6sVZGdrvgI/AAAAAAAAdAo/rdpy_ia2NS8/s48-w48-h27-c/The%2BFickle%2BMistress.jpg",
+    "accent": "#49729c"
   },
   {
     "id": "amb-090227-0384-mcclurespoint",
@@ -1146,7 +1306,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-K7DKKrLhMec/Tg1eUKdLbXI/AAAAAAAAAM4/BaH6ytbEX4U/s48-w48-h27-c/090227-0384-McCluresPoint.jpg",
+    "accent": "#817765"
   },
   {
     "id": "amb-080816-4952-waiansands",
@@ -1160,7 +1322,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-tCgHZWwSulc/Tg1dtfmRPHI/AAAAAAAAAMI/ol6-WLOo7WU/s48-w48-h27-c/080816-4952-WaianSands.jpg",
+    "accent": "#816865"
   },
   {
     "id": "amb-img-0684",
@@ -1174,7 +1338,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-xOVjmeJjM3o/TqtYP_buAoI/AAAAAAAAFlA/xUHqJSkr-MU/s48-w48-h27-c/IMG_0684.JPG",
+    "accent": "#3e4fa8"
   },
   {
     "id": "amb-071229-4276-lajollafalls",
@@ -1188,7 +1354,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-e6TcvHbkNxo/Tg1dYGAJKTI/AAAAAAAAALw/_t-M3-wmbeg/s48-w48-h27-c/071229-4276-LaJollaFalls.jpg",
+    "accent": "#906755"
   },
   {
     "id": "amb-090911-2088-angelislandsky2",
@@ -1202,7 +1370,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-n76GULHmI8U/Tg1fNmGyDbI/AAAAAAAAAOA/pNieTMoo0ro/s48-w48-h27-c/090911-2088-AngelIslandSky2.jpg",
+    "accent": "#9c496e"
   },
   {
     "id": "amb-1134103121-gateway-to-the-temple-of-heaven",
@@ -1216,7 +1386,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-08NVs0omPPw/TgtZEFlihuI/AAAAAAAJBBo/KKdqrpOP5Z0/s48-w48-h27-c/1134103121_gateway%2Bto%2Bthe%2Btemple%2Bof%2Bheaven.jpg",
+    "accent": "#97524e"
   },
   {
     "id": "amb-dolphinwalk",
@@ -1230,7 +1402,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-WHdVljxASJk/UOue-BcvLNI/AAAAAAAAwoo/ENRQQBJtKsA/s48-w48-h27-c/DolphinWalk.jpg",
+    "accent": "#866660"
   },
   {
     "id": "amb-red-paint-on-rock-21",
@@ -1258,7 +1432,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-sVsjQwFKpM0/UFN9mKAiexI/AAAAAAAASuM/qpOQevOJY8k/s48-w48-h27-c/5-20-11-sunset-clouds365-kdelay.jpg",
+    "accent": "#a05c46"
   },
   {
     "id": "amb-maui-13",
@@ -1272,7 +1448,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-A5xnIm26hoM/UQ6xWBcP60I/AAAAAAAAFZI/xCilpfxW-3Y/s48-w48-h27-c/maui-13.jpg",
+    "accent": "#3476b2"
   },
   {
     "id": "amb-sloat-sunsetbeachfoam",
@@ -1286,7 +1464,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-2oWY5eMxbnY/TwJ1W3DnAII/AAAAAAABFbs/V9UTfZKkOnM/s48-w48-h27-c/Sloat-SunsetBeachFoam.jpg",
+    "accent": "#ab5b3b"
   },
   {
     "id": "amb-dsc-6436",
@@ -1300,7 +1480,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-Hjg_1FAJV7k/T8miVTXavMI/AAAAAAAAIgo/Ksveh_v5Pws/s48-w48-h27-c/DSC_6436.jpg",
+    "accent": "#65a046"
   },
   {
     "id": "amb-090501-0963-cycloneoflt",
@@ -1314,7 +1496,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-duWLWrx3RtU/Tg1erB-vvtI/AAAAAAAAANU/3iD8-ATfJsw/s48-w48-h27-c/090501-0963-CycloneOfLt.jpg",
+    "accent": "#8a5c5c"
   },
   {
     "id": "amb-1189866210-spanish-sunset",
@@ -1328,7 +1512,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-zAb56uSfuX0/TgtZEG6yqnI/AAAAAAAJBDQ/5prXR1sSzyU/s48-w48-h27-c/1189866210_spanish%2Bsunset.jpg",
+    "accent": "#656f81"
   },
   {
     "id": "amb-img-5433",
@@ -1342,7 +1528,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-dN576MDlyEM/TiRJgIjUtZI/AAAAAAAD6lY/sbNK1sQOiow/s48-w48-h27-c/IMG_5433.jpg",
+    "accent": "#816565"
   },
   {
     "id": "amb-olmsted-sunset-1",
@@ -1356,7 +1544,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-_X4BN2gmOh4/TqTdEJ8Q95I/AAAAAAAAEx4/4HIX-pD4OuI/s48-w48-h27-c/Olmsted-Sunset-1.jpg",
+    "accent": "#8f6b56"
   },
   {
     "id": "amb-new-england-4",
@@ -1370,7 +1560,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-z9s9Br2P5fo/UKZedhD_eYI/AAAAAAAACfk/2-qRWoFQDcs/s48-w48-h27-c/new-england-4.jpg",
+    "accent": "#b27534"
   },
   {
     "id": "amb-20101103-torresdelpaine-cuernos-horns-6215-blend",
@@ -1384,7 +1576,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-9VBXTbvWld0/U_yjmbN6zVI/AAAAAAAB-3c/rSgR3kL3uTQ/s48-w48-h27-c/20101103_TorresDelPaine_Cuernos_Horns_6215_blended-Edit-Edit-Edit.jpg",
+    "accent": "#a63f40"
   },
   {
     "id": "amb-bodie-11",
@@ -1398,7 +1592,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-NFuPWEa3vrE/UFs2mhJrWQI/AAAAAAAAST4/QAg74w1fZpI/s48-w48-h27-c/bodie-11.jpg",
+    "accent": "#817365"
   },
   {
     "id": "amb-imgp8003",
@@ -1412,7 +1608,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-xjlOWCsBOHg/UL2Bg7-fWJI/AAAAAAAAEQM/_Af3LToQDmg/s48-w48-h27-c/IMGP8003.jpg",
+    "accent": "#48a63f"
   },
   {
     "id": "amb-20110710-160024",
@@ -1426,7 +1624,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-GN97YhnT3Qo/Tj1SVC1wv-I/AAAAAAAADi0/upwFGIqVhPQ/s48-w48-h27-c/20110710-160024.jpg",
+    "accent": "#57758e"
   },
   {
     "id": "amb-river-and-mount",
@@ -1440,7 +1640,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-mdbG7ZFFzKQ/U0MX5tKa1vI/AAAAAAAJCBM/XGhf_-p25Ys/s48-w48-h27-c/River%2Band%2BMount.jpg",
+    "accent": "#758165"
   },
   {
     "id": "amb-060607-0405-pillarspast",
@@ -1454,7 +1656,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-USkNl2UVpk8/Tg1a6ynrEKI/AAAAAAAAc0c/fcUJz1E5SKw/s48-w48-h27-c/060607-0405-PillarsPast.jpg",
+    "accent": "#99834d"
   },
   {
     "id": "amb-8949932059-416d4806ab-o",
@@ -1468,7 +1672,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-rU4h5IKilhs/UbC8PJyZCII/AAAAAAAABBo/tPQZAwV8nxA/s48-w48-h27-c/8949932059_416d4806ab_o.jpg",
+    "accent": "#637d83"
   },
   {
     "id": "amb-untitled-5",
@@ -1482,7 +1688,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-iXtTEIicPCE/Thz5P1Y-mFI/AAAAAAACqmA/QwzDzmHWk94/s48-w48-h27-c/untitled-5.jpg",
+    "accent": "#8f8056"
   },
   {
     "id": "amb-20140105-untitled-shoot-2908-hdr-hdr",
@@ -1496,7 +1704,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-kM5nzgAtWSI/Us2ewqEBtFI/AAAAAAAABiM/iwvLzC2OMEk/s48-w48-h27-c/20140105-untitled%2Bshoot-2908_HDR_HDR.jpg",
+    "accent": "#545194"
   },
   {
     "id": "amb-100731-4524-hapunalight1",
@@ -1510,7 +1720,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-EF8NaWPwjTM/Tg1gLGBR_9I/AAAAAAAAAPE/3DlU_Kv1HHQ/s48-w48-h27-c/100731-4524-HapunaLight1.jpg",
+    "accent": "#b27634"
   },
   {
     "id": "amb-tetonsnakeoverlook",
@@ -1524,7 +1736,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-RCFt3utBaXk/UE5kxyUxo6I/AAAAAAAAJWQ/jtgzKjcGfuU/s48-w48-h27-c/TetonSnakeOverlook.jpg",
+    "accent": "#728165"
   },
   {
     "id": "amb-20120212-img-4250",
@@ -1538,7 +1752,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-5FV5VQzT0WQ/Tzy0dNznpGI/AAAAAAAAEwc/5uIfwjNBMhc/s48-w48-h27-c/20120212-IMG_4250.jpg",
+    "accent": "#656f81"
   },
   {
     "id": "amb-100312-3521-monolithiclight1",
@@ -1552,7 +1768,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-KKZmrbmQdYM/Tg1fx0f9EaI/AAAAAAAAAOs/zg07LmkK2eg/s48-w48-h27-c/100312-3521-MonolithicLight1.jpg",
+    "accent": "#905e56"
   },
   {
     "id": "amb-4088949046-5d094cb2e2-o",
@@ -1566,7 +1784,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-yX9BOjrswig/TgtZEPKtS_I/AAAAAAAJEmo/jrnHGoDlpHw/s48-w48-h27-c/4088949046_5d094cb2e2_o.jpg",
+    "accent": "#88745e"
   },
   {
     "id": "amb-dsc-8621-2-edit",
@@ -1580,7 +1800,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-4eLicoBRkAQ/Uc7OMQqqKMI/AAAAAAAAXbw/eMQHZ3fhXGA/s48-w48-h27-c/DSC_8621-2-Edit.JPG",
+    "accent": "#817365"
   },
   {
     "id": "amb-1171692863-the-eiffel-from-beneath",
@@ -1594,7 +1816,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-PQQBBUfBmNs/TgtZENaPpRI/AAAAAAAJA1Y/mfOoa5PJw4g/s48-w48-h27-c/1171692863_the%2Beiffel%2Bfrom%2Bbeneath.jpg",
+    "accent": "#5c5c8a"
   },
   {
     "id": "amb-a-sunset-on-a-texas-farm",
@@ -1608,7 +1832,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-9-6Sd41GxEQ/U0MR8Gvqf4I/AAAAAAAJRB0/9fYITnA4fQk/s48-w48-h27-c/A%2BSunset%2Bon%2Ba%2BTexas%2BFarm.jpg",
+    "accent": "#8f7657"
   },
   {
     "id": "amb-300928932-3bf6d408df-o",
@@ -1622,7 +1848,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-DfDrf9tZth0/TgtZGBjmXqI/AAAAAAAJA_A/e6jq_VQrXaY/s48-w48-h27-c/300928932_3bf6d408df_o.jpg",
+    "accent": "#b26e34"
   },
   {
     "id": "amb-reflecting-252520moonlight",
@@ -1636,7 +1864,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-B7gaJXyGoIs/UHOmYB8GzPI/AAAAAAAAwHA/MGpwJlaw7Yw/s48-w48-h27-c/Reflecting%25252520Moonlight.jpg",
+    "accent": "#3465b2"
   },
   {
     "id": "amb-the-solar-flower",
@@ -1650,7 +1880,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-zuD-bqjkRMs/U0MdYYTiWJI/AAAAAAAJJLE/xEEn0-D32-Q/s48-w48-h27-c/The%2BSolar%2BFlower.jpg",
+    "accent": "#817965"
   },
   {
     "id": "amb-061119-1290-haenasurf",
@@ -1664,7 +1896,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-DtOOMCEQEzs/Tg1baI_IkFI/AAAAAAAAc0g/4HYnmK0I21k/s48-w48-h27-c/061119-1290-HaenaSurf.jpg",
+    "accent": "#6d8165"
   },
   {
     "id": "amb-3425202839-7a6b829432-o",
@@ -1678,7 +1912,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-Mo0DARoQ5pg/TgtZGObV66I/AAAAAAAJA4A/x3NBiBZ1T08/s48-w48-h27-c/3425202839_7a6b829432_o.jpg",
+    "accent": "#658180"
   },
   {
     "id": "amb-img-2388-e",
@@ -1692,7 +1928,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-uWYftkrNY7Y/U08nbhRFXEI/AAAAAAAAvt8/Jvqvy9ZX7Rw/s48-w48-h27-c/IMG_2388%2Be.jpg",
+    "accent": "#696581"
   },
   {
     "id": "amb-060506-0094-farscape",
@@ -1706,7 +1944,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-mB0CsB02334/Tg1a0rca9TI/AAAAAAAAc0M/poMn2aae0XU/s48-w48-h27-c/060506-0094-Farscape.jpg",
+    "accent": "#aa7a3b"
   },
   {
     "id": "amb-090102-0143-seaandstorm",
@@ -1720,7 +1960,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-rqPXOCN3Sf4/Tg1eJr7jzJI/AAAAAAAAAMs/neSQj8_NJbQ/s48-w48-h27-c/090102-0143-SeaAndStorm.jpg",
+    "accent": "#817365"
   },
   {
     "id": "amb-ggb-wave-mono-square",
@@ -1734,7 +1976,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh6.googleusercontent.com/-_9KsThqIDII/TsKQNHpnMcI/AAAAAAABFcM/myl4tBgFSMs/s48-w48-h27-c/GGB-Wave_mono-square.jpg",
+    "accent": "#816565"
   },
   {
     "id": "amb-dsc-2817",
@@ -1748,7 +1992,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-KTagpsQRiZw/Tk84FHT3wvI/AAAAAAABMJE/lGUSRehuqK0/s48-w48-h27-c/DSC_2817.JPG",
+    "accent": "#817165"
   },
   {
     "id": "amb-a-morning-at-the-secret-lak2e",
@@ -1762,7 +2008,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-r9JZ23uiJdw/U0MRzWVvfDI/AAAAAAAJA5Q/4xCghAQGdp8/s48-w48-h27-c/A%2BMorning%2Bat%2Bthe%2BSecret%2BLak2e.jpg",
+    "accent": "#817b65"
   },
   {
     "id": "amb-c21t0817",
@@ -1776,7 +2024,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh3.googleusercontent.com/-s8Arhr77hCs/UqTF_xWLYVI/AAAAAAAAXK8/uRcPFpV7CPM/s48-w48-h27-c/C21T0817.jpg",
+    "accent": "#b23434"
   },
   {
     "id": "amb-091009-2169-libofages3",
@@ -1790,7 +2040,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-VeOuV8_xtzQ/Tg1fcY4BfBI/AAAAAAAAAOQ/y0D10NZbTOw/s48-w48-h27-c/091009-2169-LibOfAges3.jpg",
+    "accent": "#97704f"
   },
   {
     "id": "amb-sfbay-sunrise-hank-n-pilings-2",
@@ -1804,7 +2056,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh5.googleusercontent.com/-NZ_Ll43savw/TzCKeTsXQHI/AAAAAAAASAc/n4AJeYm6ehA/s48-w48-h27-c/SFBay-Sunrise-Hank-n-Pilings-2.jpg",
+    "accent": "#7f6581"
   },
   {
     "id": "amb-adventure-in-argentina-7283-march-31-2c-2009-2",
@@ -1818,7 +2072,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://lh4.googleusercontent.com/-q7WJKw9Oqog/U0MSH9OpjdI/AAAAAAAJGxU/FDOzRfCcMro/s48-w48-h27-c/Adventure%2Bin%2BArgentina-7283-March%2B31%252C%2B2009-2.jpg",
+    "accent": "#5f6e86"
   },
   {
     "id": "amb-sts047-20-015",
@@ -1832,7 +2088,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://images-assets.nasa.gov/image/STS047-20-015/STS047-20-015~thumb.jpg",
+    "accent": "#45a15a"
   },
   {
     "id": "amb-s39-25-006",
@@ -1846,7 +2104,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://images-assets.nasa.gov/image/S39-25-006/S39-25-006~thumb.jpg",
+    "accent": "#4c7f9a"
   },
   {
     "id": "amb-s39-23-036",
@@ -1860,7 +2120,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://images-assets.nasa.gov/image/S39-23-036/S39-23-036~thumb.jpg",
+    "accent": "#8e7057"
   },
   {
     "id": "amb-s39-23-020",
@@ -1874,7 +2136,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://images-assets.nasa.gov/image/S39-23-020/S39-23-020~thumb.jpg",
+    "accent": "#5f866d"
   },
   {
     "id": "amb-s39-377-013",
@@ -1888,7 +2152,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://images-assets.nasa.gov/image/s39-377-013/s39-377-013~thumb.jpg",
+    "accent": "#608574"
   },
   {
     "id": "amb-s39-342-026",
@@ -1902,7 +2168,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://images-assets.nasa.gov/image/S39-342-026/S39-342-026~thumb.jpg",
+    "accent": "#65816d"
   },
   {
     "id": "amb-iss053e023915",
@@ -1916,7 +2184,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://images-assets.nasa.gov/image/iss053e023915/iss053e023915~thumb.jpg",
+    "accent": "#6d8165"
   },
   {
     "id": "amb-0300804",
@@ -1930,7 +2200,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://images-assets.nasa.gov/image/0300804/0300804~thumb.jpg",
+    "accent": "#5e7587"
   },
   {
     "id": "amb-gsfc-20171208-archive-e000359",
@@ -1944,7 +2216,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000359/GSFC_20171208_Archive_e000359~thumb.jpg",
+    "accent": "#8b845a"
   },
   {
     "id": "amb-gsfc-20171208-archive-e001955",
@@ -1958,7 +2232,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001955/GSFC_20171208_Archive_e001955~thumb.jpg",
+    "accent": "#a28244"
   },
   {
     "id": "amb-pia20695",
@@ -1972,7 +2248,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://images-assets.nasa.gov/image/PIA20695/PIA20695~thumb.jpg",
+    "accent": "#5b8b7e"
   },
   {
     "id": "amb-pia14090",
@@ -2000,7 +2278,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://images-assets.nasa.gov/image/iss045e013851/iss045e013851~thumb.jpg",
+    "accent": "#b27934"
   },
   {
     "id": "amb-iss043e003041",
@@ -2014,7 +2294,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://images-assets.nasa.gov/image/iss043e003041/iss043e003041~thumb.jpg",
+    "accent": "#527894"
   },
   {
     "id": "amb-iss040e117941",
@@ -2028,7 +2310,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://images-assets.nasa.gov/image/iss040e117941/iss040e117941~thumb.jpg",
+    "accent": "#41ad39"
   },
   {
     "id": "amb-iss040e007403",
@@ -2042,7 +2326,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://images-assets.nasa.gov/image/iss040e007403/iss040e007403~thumb.jpg",
+    "accent": "#617384"
   },
   {
     "id": "amb-iss040e117958",
@@ -2056,7 +2342,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://images-assets.nasa.gov/image/iss040e117958/iss040e117958~thumb.jpg",
+    "accent": "#42ac3a"
   },
   {
     "id": "amb-iss040e006193",
@@ -2084,7 +2372,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://images-assets.nasa.gov/image/PIA24576/PIA24576~thumb.jpg",
+    "accent": "#59688d"
   },
   {
     "id": "amb-pia24571",
@@ -2098,7 +2388,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://images-assets.nasa.gov/image/PIA24571/PIA24571~thumb.jpg",
+    "accent": "#437ba2"
   },
   {
     "id": "amb-pia18912",
@@ -2112,7 +2404,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://images-assets.nasa.gov/image/PIA18912/PIA18912~thumb.jpg",
+    "accent": "#994c6d"
   },
   {
     "id": "amb-pia18915",
@@ -2126,7 +2420,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://images-assets.nasa.gov/image/PIA18915/PIA18915~thumb.jpg",
+    "accent": "#b24634"
   },
   {
     "id": "amb-iss071e256593",
@@ -2140,7 +2436,9 @@ window.CleanFrameAmbient = [
       "br": "dark"
     },
     "frostVeil": 0.12,
-    "remote": true
+    "remote": true,
+    "glass": "https://images-assets.nasa.gov/image/iss071e256593/iss071e256593~thumb.jpg",
+    "accent": "#9f5847"
   },
   {
     "id": "amb-pia18048",
