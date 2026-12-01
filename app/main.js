@@ -34,6 +34,8 @@
   var AMBIENT = (window.CleanFrameAmbient || []).slice();
   AMBIENT.forEach(function (w) { w.ut = { tr: 'dark', br: 'dark' }; w.tone = 'dark'; w.frostVeil = w.frostVeil || .12; w.remote = true; w.library = w.library || 'scenery'; });
   var AMBIENT_LIB_NAMES = { scenery: 'Scenery', space: 'Space' };
+  // Menu background on Ambient: plain dark, the photo's accent colour, or a blurred copy of it.
+  var MENU_BGS = ['plain', 'accent', 'blur'];
   function ambientOn() { return AMBIENT.length > 0; }
   // The libraries actually present, in a stable order, each with a display name.
   function ambientLibs() {
@@ -75,7 +77,7 @@
   var PRIVATE_FONTS = window.CleanFramePrivateFontIDs || [], fontMetrics = {}, unavailableFonts = {}, widthCache = {}, fontRevision = 0, fontsReady = false;
   var LOOK_VALUES = { bg: ['dark', 'light', 'photo', 'ambient', 'video'], layout: ['list', 'dock'], apps: ['icons', 'both', 'text'], font: Object.keys(FONTS).filter(function (id) { return id === 'manrope' || PRIVATE_FONTS.indexOf(id) >= 0; }), controls: ['icons', 'both', 'text'], focus: ['type', 'glass'], material: ['soft', 'frost', 'tint'] };
   var LOOK_NAMES = { bg: 'Background', layout: 'Layout', apps: 'Apps', font: 'Font', controls: 'Home controls', focus: 'Focus', material: 'Material' };
-  var VALUE_NAMES = { dark: 'Dark', light: 'Light', photo: 'Photo', ambient: 'Ambient photos', video: 'Aerial video', list: 'List', dock: 'Dock', type: 'Type', glass: 'Glass', soft: 'Soft', frost: 'Frost', tint: 'Clear tint', icons: 'Icons', both: 'Icons and text', text: 'Text' };
+  var VALUE_NAMES = { dark: 'Dark', light: 'Light', photo: 'Photo', ambient: 'Ambient photos', video: 'Aerial video', plain: 'Plain', accent: 'Colour', blur: 'Blur', list: 'List', dock: 'Dock', type: 'Type', glass: 'Glass', soft: 'Soft', frost: 'Frost', tint: 'Clear tint', icons: 'Icons', both: 'Icons and text', text: 'Text' };
   var UTIL = { art: ['Screensaver', 'art'], apps: ['All apps', 'apps'], arrange: ['Arrange', 'arrange'], settings: ['Settings', 'settings'] };
   var APP_VERSION = '0.8.0'; // fallback only; the live value comes from the manifest (package.json)
   var MSG = {
@@ -381,7 +383,8 @@
       font: pick(modern.font, LOOK_VALUES.font, 'manrope'), wall: wall(modern.wall || s.wallpaper) ? modern.wall || s.wallpaper : WALLS[0].id,
       home: h, recent: recent, lastApp: h.indexOf(s.lastApp) >= 0 ? s.lastApp : h[0],
       mode: pick(s.mode, MODES.map(function (m) { return m.id; }), 'fixed'),
-      ambientLib: pick(s.ambientLib || modern.ambientLib, ['all'].concat(ambientLibs().map(function (l) { return l.id; })), 'all')
+      ambientLib: pick(s.ambientLib || modern.ambientLib, ['all'].concat(ambientLibs().map(function (l) { return l.id; })), 'all'),
+      menuBg: pick(s.menuBg, MENU_BGS, 'blur')
     };
     // The Ambient pool is remote and can be empty or refreshed, so keep bg and wall consistent.
     if (c.bg === 'ambient' && !ambientOn()) c.bg = 'photo';
@@ -416,7 +419,7 @@
   }
   function clearSession() { S.undo = []; S.removedAt = {}; S.note = null; S.err = null; }
   function begin() { S.note = null; }
-  function next(home, recent) { var c = lookOf(S.c); c.home = home; c.recent = recent; c.lastApp = S.c.lastApp; c.mode = S.c.mode; c.ambientLib = S.c.ambientLib; return c; }
+  function next(home, recent) { var c = lookOf(S.c); c.home = home; c.recent = recent; c.lastApp = S.c.lastApp; c.mode = S.c.mode; c.ambientLib = S.c.ambientLib; c.menuBg = S.c.menuBg; return c; }
   function snap() { return { home: S.c.home.slice(), recent: S.c.recent.slice() }; }
   function pushRecent(list, id) { return [id].concat(without(list, id)).slice(0, 5); }
   function write(c, label) {
@@ -998,6 +1001,7 @@
           items: options('lib', ['all'].concat(libs.map(function (l) { return l.id; }))),
           reason: ambientPool(S.c.ambientLib).length + ' photos · hotlinked, so one may be skipped if it is gone.' });
         else sections.push({ id: 'wall', title: 'Source', items: [{ action: 'background.ambient', label: AMBIENT.length + ' ambient photos', disabled: true }], reason: 'Hotlinked, so a photo may be skipped if it is gone.' });
+        sections.push({ id: 'menuBg', title: 'Menu background', horizontal: true, items: options('menuBg', MENU_BGS) });
         sections.push(rotationSection);
       } else if (S.c.bg === 'photo') {
         sections.push({ id: 'wall', title: 'Wallpaper', items: [{ action: 'background.wallpaper', label: wall(S.c.wall).name, thumbnail: true }] });
@@ -1064,6 +1068,12 @@
     var p = ambientPool(value);
     if (indexIn(p, S.c.wall) < 0 && p.length) setLook({ wall: p[Math.floor(Math.random() * p.length)].id }, { row: 'lib' });
   }
+  function applyMenuBg(value) {
+    if (S.c.bg !== 'ambient' || value === S.c.menuBg) return;
+    S.err = null; S.lookError = null;
+    var c = next(S.c.home.slice(), S.c.recent.slice()); c.menuBg = value;
+    if (!write(c, 'Menu background')) S.lookError = { type: 'save', patch: { menuBg: value }, row: 'menuBg', transient: false };
+  }
   function loadInputs(t) {
     t.loading = true; t.inputError = null;
     FrameDevice.sources(function (err, list) {
@@ -1083,9 +1093,11 @@
       if (error && error.patch[error.row] !== undefined) detailFocus(t, choice(error.row, error.patch[error.row]), 0);
       if (error && error.row === 'mode') applyRotation(error.patch.mode);
       else if (error && error.row === 'lib') applyLibrary(error.patch.lib);
+      else if (error && error.row === 'menuBg') applyMenuBg(error.patch.menuBg);
       else if (error) setLook(error.patch, { row: error.row });
     } else if (item.axis === 'mode') applyRotation(item.value);
     else if (item.axis === 'lib') applyLibrary(item.value);
+    else if (item.axis === 'menuBg') applyMenuBg(item.value);
     else if (item.axis === 'bg') {
       patch.bg = item.value;
       // Keep `wall` on the right pool: an ambient photo for Ambient, a bundled wallpaper for
@@ -1207,11 +1219,46 @@
       return ['light', 'mist', 'mist-high', 'dark', 'dark-halo'].indexOf(rung) >= 0 ? ' ink-' + zone + '-' + rung : '';
     }).join('');
   }
+  /* Ambient menu background. The accent and the tiny glass image are computed offline
+     (scripts/ambient-glass.py); the TV only draws the tiny image once into a 32x18 canvas
+     and lets CSS stretch it, which reads as a heavy blur without a live filter. */
+  var menuGlass = { key: null, token: 0, el: $('sheetGlass') };
+  function accentHsl(hex) {
+    var m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || ''), r, g, b, max, min, d, h = 0, l, s;
+    if (!m) return null;
+    r = parseInt(m[1], 16) / 255; g = parseInt(m[2], 16) / 255; b = parseInt(m[3], 16) / 255;
+    max = Math.max(r, g, b); min = Math.min(r, g, b); d = max - min; l = (max + min) / 2;
+    s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+    if (d) h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return { h: Math.round(h * 60), s: Math.round(Math.min(.55, s) * 100) };
+  }
+  function applyMenuGlass(shown) {
+    var a = S.c.bg === 'ambient' && shown && shown.remote ? accentHsl(shown.accent) : null;
+    var mode = a ? S.c.menuBg : 'plain', key = mode + '|' + (shown ? shown.id : ''), el = menuGlass.el, token, im;
+    if (menuGlass.key === key) return mode;
+    menuGlass.key = key; token = ++menuGlass.token;
+    if (a) {
+      var hsl = function (l, alpha) { return 'hsla(' + a.h + ',' + a.s + '%,' + l + '%,' + alpha + ')'; };
+      stage.style.setProperty('--mb-deep', hsl(10, 1)); stage.style.setProperty('--mb-mid', hsl(19, 1));
+      stage.style.setProperty('--mb-glow', hsl(32, .55)); stage.style.setProperty('--mb-veil', hsl(10, .55));
+    }
+    if (!el) return mode;
+    el.className = 'sheet-glass';
+    if (mode !== 'blur' || !shown.glass) return mode;
+    im = new Image();
+    im.onload = function () {
+      if (token !== menuGlass.token) return;
+      try { el.getContext('2d').drawImage(im, 0, 0, el.width, el.height); el.className = 'sheet-glass is-ready'; } catch (e) {}
+    };
+    im.src = shown.glass;
+    return mode;
+  }
   function render() {
     if (isPhotoBg()) lastWall[S.c.bg] = S.c.wall;   // remember the wallpaper per photo-like mode
     var t = top(), sheet = !!V[t.id].sheet, shown = wall(S.shown ? S.shown.wall : S.c.wall), palette = ADAPTIVE_INK[shown.id];
     var adaptive = applyAdaptiveInk(palette), tr = adaptive && palette.tr ? palette.tr.pol : shown.ut.tr, br = adaptive && palette.br ? palette.br.pol : shown.ut.br;
-    stage.className = 'stage bg-' + (S.c.bg === 'ambient' ? 'photo is-ambient' : S.c.bg) + ' l-' + S.c.layout + ' v-' + S.variant + ' m-' + (materialApplies() ? S.c.material : 'none') + ' f-' + S.c.focus + ' a-' + S.c.apps + ' u-' + S.c.controls + ' g-' + S.geom + ' tone-' + shown.tone + ' tr-' + tr + ' br-' + br + wallClasses(shown) + inkRungClasses(palette, adaptive) + ' at-' + t.id + ' font-' + homeFont() + (homeFont() !== 'manrope' ? ' font-custom' : '') + (S.fontSwitch ? ' is-font-switch' : '') + (adaptive ? ' has-adaptive-ink adaptive-tl-' + palette.tl.pol : '') + (!adaptive && shown.clockInk ? ' has-clock-ink' : '') + (!adaptive && shown.dockClockInk ? ' has-dock-clock-ink' : '') + (registeredMaterial(shown.id) ? ' registered-material' : '') + (sheet ? ' is-sheet' : '') + (S.reflow ? ' is-reflow' : '');
+    var menuBg = applyMenuGlass(shown);
+    stage.className = 'stage bg-' + (S.c.bg === 'ambient' ? 'photo is-ambient mb-' + menuBg : S.c.bg) + ' l-' + S.c.layout + ' v-' + S.variant + ' m-' + (materialApplies() ? S.c.material : 'none') + ' f-' + S.c.focus + ' a-' + S.c.apps + ' u-' + S.c.controls + ' g-' + S.geom + ' tone-' + shown.tone + ' tr-' + tr + ' br-' + br + wallClasses(shown) + inkRungClasses(palette, adaptive) + ' at-' + t.id + ' font-' + homeFont() + (homeFont() !== 'manrope' ? ' font-custom' : '') + (S.fontSwitch ? ' is-font-switch' : '') + (adaptive ? ' has-adaptive-ink adaptive-tl-' + palette.tl.pol : '') + (!adaptive && shown.clockInk ? ' has-clock-ink' : '') + (!adaptive && shown.dockClockInk ? ' has-dock-clock-ink' : '') + (registeredMaterial(shown.id) ? ' registered-material' : '') + (sheet ? ' is-sheet' : '') + (S.reflow ? ' is-reflow' : '');
     if (window.CleanFrameAerial) {
       if (S.c.bg === 'video' || screensaver) { var poster = $('aerialPoster'); if (poster) poster.src = shown.remote ? shown.src : WP + shown.id + '.jpg'; }
       window.CleanFrameAerial.sync(S.c.bg === 'video' || screensaver);
