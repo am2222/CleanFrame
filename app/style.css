@@ -688,6 +688,7 @@ html:not(.has-aerial) #aerialPlayer,html:not(.has-aerial) #aerialVideo{display:n
 #aerialPoster{position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;object-fit:cover;background:#0d0d0d;opacity:1;transition:opacity 600ms linear;display:none}
 html.has-aerial #aerialPoster{display:block}
 html.has-aerial.aerial-ready #aerialPoster{opacity:0}
+#aerialPoster.is-dark{background:#000}
 html.has-aerial,html.has-aerial body,.bg-video,.bg-video .scene{background:transparent}
 .stage{z-index:1}
 .bg-video{--mute:rgba(246,241,231,.78);--faint:rgba(246,241,231,.58);--line:rgba(246,241,231,.18);--knock:#0d0d0d;--ink:#f6f1e7;--plate:rgba(255,250,240,.22);--plate-edge:inset 0 1px 0 rgba(255,250,240,.2);--lift:rgba(255,250,240,.32)}

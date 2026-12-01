@@ -489,6 +489,8 @@ try {
     await act('util.art');
     await current.waitForFunction(() => document.documentElement.classList.contains('screensaver'));
     check('Screensaver button starts the Aerial screensaver without a native launch', (await current.evaluate(() => __tv.calls.length)) === 2);
+    const still = await current.evaluate(() => { const p = document.getElementById('aerialPoster'), cs = getComputedStyle(p); return { shown: cs.display !== 'none', src: p.getAttribute('src') || '', bg: cs.backgroundColor }; });
+    check('While the clip loads the screensaver is dark, not a photo', !/\.(jpe?g|png|webp)|^https?:/i.test(still.src) && (!still.shown || still.bg === 'rgb(0, 0, 0)'), still);
     await current.evaluate(() => document.getElementById('stage').click());
     await current.waitForFunction(() => !document.documentElement.classList.contains('screensaver'));
     await current.evaluate(() => window.dispatchEvent(new Event('focus'))); await group('samsung'); await act('samsung.home');

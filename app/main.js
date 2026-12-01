@@ -1364,6 +1364,7 @@
     im.src = shown.glass;
     return mode;
   }
+  var BLANK_GIF = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
   // A Settings list longer than the screen scrolls so the focused row (and its section title) stays in view.
   function keepInView(box) {
     var f = box && box.querySelector('.is-focus'), sec, head;
@@ -1385,7 +1386,8 @@
     stage.className = 'stage bg-' + (S.c.bg === 'ambient' ? 'photo is-ambient mb-' + menuBg : S.c.bg) + ' l-' + S.c.layout + ' v-' + S.variant + ' m-' + (materialApplies() ? S.c.material : 'none') + ' f-' + S.c.focus + ' a-' + S.c.apps + ' u-' + S.c.controls + ' g-' + S.geom + ' tone-' + shown.tone + ' tr-' + tr + ' br-' + br + wallClasses(shown) + inkRungClasses(palette, adaptive) + ' at-' + t.id + ' font-' + homeFont() + (homeFont() !== 'manrope' ? ' font-custom' : '') + (S.fontSwitch ? ' is-font-switch' : '') + (adaptive ? ' has-adaptive-ink adaptive-tl-' + palette.tl.pol : '') + (!adaptive && shown.clockInk ? ' has-clock-ink' : '') + (!adaptive && shown.dockClockInk ? ' has-dock-clock-ink' : '') + (registeredMaterial(shown.id) ? ' registered-material' : '') + (sheet ? ' is-sheet' : '') + (S.reflow ? ' is-reflow' : '');
     if (window.CleanFrameAerial) {
       var aerialOn = screensaver ? saverMode() === 'aerial' : S.c.bg === 'video';   // the clock screensaver rests the video
-      if (aerialOn) { var poster = $('aerialPoster'); if (poster) poster.src = shown.remote ? shown.src : WP + shown.id + '.jpg'; }
+      // The Aerial background shows its wallpaper while a clip loads; the screensaver stays black instead.
+      if (aerialOn) { var poster = $('aerialPoster'); if (poster) { poster.src = screensaver ? BLANK_GIF : shown.remote ? shown.src : WP + shown.id + '.jpg'; poster.className = screensaver ? 'is-dark' : ''; } }
       window.CleanFrameAerial.sync(aerialOn);
     }
     if (!adaptive && shown.clockInk) stage.style.setProperty('--clock-ink', shown.clockInk);
